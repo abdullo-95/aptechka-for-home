@@ -1,0 +1,2289 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Аптечка Дом — Умный учёт лекарств</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            ivory: '#F7F3EC',
+            sand: '#EFE8DC',
+            emeraldDeep: '#123A30',
+            emeraldMid: '#1B5244',
+            emeraldSoft: '#E6F0EC',
+            gold: '#C9923A',
+            goldLight: '#FBF2E1',
+            burgundy: '#9B2226',
+            burgundyLight: '#FCEAEA',
+            amberWarn: '#C86D14',
+            amberLight: '#FDF1E3',
+            ink: '#1E2421',
+            muted: '#66706A',
+          },
+          boxShadow: {
+            soft: '0 10px 30px -12px rgba(18, 58, 48, 0.12)',
+            card: '0 4px 16px -4px rgba(18, 58, 48, 0.08)',
+            lift: '0 16px 36px -14px rgba(18, 58, 48, 0.22)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(201, 146, 58, 0.10), transparent 60%),
+        radial-gradient(ellipse 70% 50% at 95% 0%, rgba(18, 58, 48, 0.10), transparent 55%),
+        #F7F3EC;
+      color: #1E2421;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .glass-nav {
+      background: rgba(247, 243, 236, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .card-smooth {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.25s ease;
+    }
+    .card-smooth:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 36px -14px rgba(18, 58, 48, 0.20);
+      border-color: rgba(201, 146, 58, 0.45);
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-panel {
+      animation: modalIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake {
+      animation: shakeX 0.38s ease;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-item {
+      animation: toastIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .status-pulse { animation: pulseRing 2.2s infinite; }
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(155, 34, 38, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(155, 34, 38, 0); }
+    }
+
+    .hero-gradient {
+      background: linear-gradient(135deg, #123A30 0%, #1B5244 58%, #224E41 100%);
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-emeraldMid selection:text-white">
+
+  <!-- AUTHENTICATION OVERLAY -->
+  <div id="authOverlay" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#0D2A23]/80 backdrop-blur-md">
+    <div id="authCard" class="modal-panel w-full max-w-md bg-ivory rounded-[2rem] shadow-2xl border border-[#E4DBCC] overflow-hidden">
+      <div class="hero-gradient p-7 text-center text-white relative overflow-hidden">
+        <div class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-gold/20 blur-2xl"></div>
+        <div class="absolute -left-10 -bottom-10 w-36 h-36 rounded-full bg-white/10 blur-2xl"></div>
+        <div class="relative z-10">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center mb-3 shadow-card">
+            <i data-lucide="briefcase-medical" class="w-8 h-8 text-[#F2D08B]"></i>
+          </div>
+          <h1 class="font-serif text-3xl font-bold tracking-tight">Аптечка Дом</h1>
+          <p class="text-xs sm:text-sm text-white/80 mt-1.5">Выберите способ входа в вашу домашнюю аптечку</p>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <!-- Quick Guest Entry -->
+        <button id="guestLoginBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-emeraldSoft border border-[#DFD5C5] hover:border-emeraldMid/40 text-emeraldDeep font-semibold text-sm flex items-center justify-center gap-2.5 shadow-card transition-all active:scale-[0.98]">
+          <i data-lucide="eye" class="w-4 h-4 text-gold"></i>
+          <span>Войти как гость (только просмотр)</span>
+        </button>
+
+        <div class="flex items-center gap-3 text-[11px] uppercase tracking-wider text-muted font-semibold">
+          <div class="flex-1 h-px bg-[#DFD5C5]"></div>
+          <span>или вход для админа</span>
+          <div class="flex-1 h-px bg-[#DFD5C5]"></div>
+        </div>
+
+        <!-- Admin Login Form -->
+        <form id="adminLoginForm" class="space-y-3.5" autocomplete="off">
+          <div>
+            <label for="loginUsername" class="block text-xs font-semibold text-ink mb-1.5">Логин администратора</label>
+            <div class="relative">
+              <i data-lucide="user" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="loginUsername" type="text" required placeholder="Введите логин" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-[#DFD5C5] focus:border-emeraldMid focus:ring-2 focus:ring-emeraldMid/15 focus:outline-none text-sm transition-all" />
+            </div>
+          </div>
+
+          <div>
+            <label for="loginPassword" class="block text-xs font-semibold text-ink mb-1.5">Пароль</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="loginPassword" type="password" required placeholder="Введите пароль" class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-white border border-[#DFD5C5] focus:border-emeraldMid focus:ring-2 focus:ring-emeraldMid/15 focus:outline-none text-sm transition-all" />
+              <button id="togglePassBtn" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink transition-colors" title="Показать/скрыть пароль">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <p id="authErrorMsg" class="hidden text-xs font-semibold text-burgundy bg-burgundyLight border border-burgundy/20 rounded-xl px-3 py-2 flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+            <span>Неверный логин или пароль</span>
+          </p>
+
+          <button type="submit" class="w-full py-3 rounded-2xl hero-gradient text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-card hover:brightness-110 active:scale-[0.98] transition-all">
+            <i data-lucide="shield-check" class="w-4 h-4 text-[#F2D08B]"></i>
+            <span>Войти как администратор</span>
+          </button>
+        </form>
+
+        <p class="text-[11px] text-center text-muted leading-relaxed">
+          Гость может искать лекарства, проверять симптомы, контейнеры и список покупок. Редактирование доступно только администратору.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="appShell" class="opacity-0 pointer-events-none transition-opacity duration-300">
+    <!-- Top Navigation -->
+    <header class="glass-nav sticky top-0 z-40 border-b border-[#E4DBCC]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2.5">
+        <button id="brandBtn" type="button" class="flex items-center gap-2.5 text-left group shrink-0">
+          <div class="w-10 h-10 rounded-xl hero-gradient flex items-center justify-center shadow-card transition-transform duration-300 group-hover:scale-105">
+            <i data-lucide="briefcase-medical" class="w-5 h-5 text-[#F2D08B]"></i>
+          </div>
+          <div class="leading-tight">
+            <div class="font-serif font-bold text-lg text-emeraldDeep tracking-tight">Аптечка Дом</div>
+            <div class="text-[11px] text-muted hidden sm:block">Умный порядок и сроки годности</div>
+          </div>
+        </button>
+
+        <!-- Desktop Tabs -->
+        <nav class="hidden lg:flex items-center gap-1 bg-sand/80 p-1 rounded-2xl border border-[#E4DBCC]" aria-label="Основная навигация">
+          <button data-view="home" type="button" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-1.5">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            <span>Аптечка</span>
+          </button>
+          <button data-view="symptoms" type="button" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-1.5">
+            <i data-lucide="stethoscope" class="w-4 h-4"></i>
+            <span>Что болит?</span>
+          </button>
+          <button data-view="containers" type="button" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-1.5">
+            <i data-lucide="boxes" class="w-4 h-4"></i>
+            <span>Контейнеры</span>
+          </button>
+          <button data-view="shopping" type="button" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-1.5 relative">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+            <span>Докупить</span>
+            <span id="navShopBadge" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-burgundy text-white text-[10px] font-bold leading-none">0</span>
+          </button>
+          <button data-view="admin" type="button" id="desktopAdminNavBtn" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            <span>Админ</span>
+          </button>
+        </nav>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Role Pill -->
+          <span id="roleBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border"></span>
+
+          <button id="quickAddBtn" type="button" class="hidden hero-gradient text-white hover:brightness-110 active:scale-[0.98] transition-all px-3.5 py-2 rounded-xl text-sm font-semibold items-center gap-1.5 shadow-card">
+            <i data-lucide="plus" class="w-4 h-4 text-[#F2D08B]"></i>
+            <span class="hidden sm:inline">Добавить</span>
+          </button>
+
+          <button id="switchRoleBtn" type="button" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-white hover:bg-sand border border-[#E4DBCC] text-ink text-xs font-semibold flex items-center gap-1.5 transition-colors" title="Выйти / Сменить роль">
+            <i data-lucide="log-out" class="w-4 h-4 text-muted"></i>
+            <span class="hidden sm:inline" id="switchRoleLabel">Выйти</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28 lg:pb-16">
+
+      <!-- HOME VIEW -->
+      <section id="view-home" class="space-y-6 animate-in">
+        <!-- Hero Banner -->
+        <div class="hero-gradient rounded-3xl p-6 sm:p-8 text-white shadow-soft relative overflow-hidden">
+          <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-gold/15 blur-2xl pointer-events-none"></div>
+          <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-white/5 blur-2xl pointer-events-none"></div>
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div class="max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[#F2D08B] text-xs font-medium mb-3">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Никаких поисков по 15 минут в 3 контейнерах</span>
+              </div>
+              <h1 class="font-serif text-2xl sm:text-4xl font-bold tracking-tight leading-tight">
+                Ваша домашняя аптечка под полным контролем
+              </h1>
+              <p class="mt-2.5 text-sm sm:text-base text-white/80 leading-relaxed">
+                Мгновенно находите лекарство по названию или симптому, смотрите номер контейнера, остаток упаковок, срок годности и дату последнего приёма.
+              </p>
+              <div class="mt-5 flex flex-wrap gap-3">
+                <button id="heroSymptomBtn" type="button" class="bg-gold hover:bg-[#d8a148] text-emeraldDeep font-semibold text-sm px-5 py-2.5 rounded-xl transition-all flex items-center gap-2 shadow-card">
+                  <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+                  Подобрать по симптому
+                </button>
+                <button id="heroShopBtn" type="button" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-medium text-sm px-5 py-2.5 rounded-xl transition-all flex items-center gap-2">
+                  <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                  Что нужно докупить
+                </button>
+              </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div id="heroStats" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 shrink-0 lg:w-72"></div>
+          </div>
+        </div>
+
+        <!-- Alert Strip for Expired / Expiring Soon -->
+        <div id="alertBanner" class="hidden"></div>
+
+        <!-- Recent Intake Log Strip -->
+        <div id="recentLogStrip" class="hidden"></div>
+
+        <!-- Smart Search & Filters -->
+        <div class="bg-white/90 rounded-3xl border border-[#E4DBCC] p-4 sm:p-5 shadow-card space-y-4">
+          <div class="flex flex-col md:flex-row gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-5 h-5 text-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input
+                id="searchInput"
+                type="text"
+                placeholder="Умный поиск: «голова», «горло», «ибупрофен», «контейнер 2»..."
+                class="w-full pl-12 pr-10 py-3 rounded-2xl bg-ivory/80 border border-[#DFD5C5] focus:border-emeraldMid focus:bg-white focus:outline-none focus:ring-2 focus:ring-emeraldMid/15 text-sm sm:text-base transition-all"
+              />
+              <button id="clearSearchBtn" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg hover:bg-sand text-muted hover:text-ink transition-colors" title="Очистить поиск">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="flex gap-2.5">
+              <select id="containerFilter" class="flex-1 md:w-48 px-3.5 py-3 rounded-2xl bg-ivory/80 border border-[#DFD5C5] focus:border-emeraldMid focus:outline-none text-sm font-medium text-ink">
+                <option value="all">Все контейнеры</option>
+              </select>
+
+              <select id="sortSelect" class="flex-1 md:w-48 px-3.5 py-3 rounded-2xl bg-ivory/80 border border-[#DFD5C5] focus:border-emeraldMid focus:outline-none text-sm font-medium text-ink">
+                <option value="expiryAsc">Сначала истекающие</option>
+                <option value="nameAsc">По названию (А–Я)</option>
+                <option value="qtyAsc">Сначала мало в наличии</option>
+                <option value="newest">Недавно добавленные</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Status Quick Filters -->
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div id="statusPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+            <div id="resultCount" class="text-xs font-medium text-muted shrink-0"></div>
+          </div>
+
+          <!-- Category / Symptom Chips -->
+          <div class="pt-2 border-t border-[#EEE6D8]">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-muted">Назначения и категории</span>
+              <button id="resetFiltersBtn" type="button" class="hidden text-xs font-semibold text-emeraldMid hover:text-emeraldDeep underline underline-offset-2">
+                Сбросить фильтры
+              </button>
+            </div>
+            <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+          </div>
+        </div>
+
+        <!-- Medicine Cards Grid -->
+        <div id="medicineGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+      </section>
+
+      <!-- SYMPTOMS VIEW -->
+      <section id="view-symptoms" class="hidden space-y-6 animate-in">
+        <div class="bg-white/95 rounded-3xl border border-[#E4DBCC] p-6 sm:p-8 shadow-card">
+          <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-goldLight text-[#9A6A1D] text-xs font-semibold mb-3">
+              <i data-lucide="stethoscope" class="w-3.5 h-3.5"></i>
+              Подбор по самочувствию
+            </div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-emeraldDeep">Что у вас сейчас болит или беспокоит?</h2>
+            <p class="mt-2 text-sm text-muted leading-relaxed">
+              Нажмите на симптом ниже — сайт сразу покажет, какие лекарства есть в вашей аптечке, в каком они контейнере и можно ли их использовать по сроку годности.
+            </p>
+          </div>
+          <div id="symptomSelectorGrid" class="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+        </div>
+
+        <div id="symptomResults" class="space-y-4"></div>
+      </section>
+
+      <!-- CONTAINERS VIEW -->
+      <section id="view-containers" class="hidden space-y-6 animate-in">
+        <div class="bg-white/95 rounded-3xl border border-[#E4DBCC] p-6 sm:p-8 shadow-card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emeraldSoft text-emeraldDeep text-xs font-semibold mb-2">
+              <i data-lucide="boxes" class="w-3.5 h-3.5"></i>
+              Карта хранения
+            </div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-emeraldDeep">Ваши контейнеры с лекарствами</h2>
+            <p class="mt-1.5 text-sm text-muted">Смотрите точное содержимое каждого контейнера, чтобы не перерывать всю аптечку.</p>
+          </div>
+          <button id="addContainerFromViewBtn" type="button" class="hidden self-start sm:self-center hero-gradient text-white text-sm font-semibold px-4 py-2.5 rounded-xl items-center gap-2 shadow-card hover:brightness-110 transition-all">
+            <i data-lucide="folder-plus" class="w-4 h-4 text-[#F2D08B]"></i>
+            Новый контейнер
+          </button>
+        </div>
+
+        <div id="containersGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-5"></div>
+      </section>
+
+      <!-- SHOPPING LIST VIEW (Докупить) -->
+      <section id="view-shopping" class="hidden space-y-6 animate-in">
+        <div class="hero-gradient rounded-3xl p-6 sm:p-7 text-white shadow-soft flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#F2D08B] text-xs font-semibold mb-2">
+              <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+              Автоматический список покупок
+            </div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold">Что нужно докупить или заменить</h2>
+            <p class="text-sm text-white/80 mt-1">Сюда автоматически попадают просроченные, закончившиеся, заканчивающиеся и скоро истекающие препараты.</p>
+          </div>
+          <button id="copyShoppingListBtn" type="button" class="self-start md:self-center bg-gold hover:bg-[#d8a148] text-emeraldDeep text-sm font-semibold px-5 py-2.5 rounded-xl flex items-center gap-2 shadow-card transition-all">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            Скопировать список
+          </button>
+        </div>
+
+        <div id="shoppingListBody" class="space-y-4"></div>
+      </section>
+
+      <!-- ADMIN VIEW -->
+      <section id="view-admin" class="hidden space-y-6 animate-in">
+        <div class="hero-gradient rounded-3xl p-6 sm:p-7 text-white shadow-soft flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#F2D08B] text-xs font-semibold mb-2">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+              Панель администратора
+            </div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold">Управление аптечкой</h2>
+            <p class="text-sm text-white/80 mt-1">Добавляйте, изменяйте и удаляйте лекарства, настраивайте категории, симптомы, контейнеры и журнал приёма.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="exportJsonBtn" type="button" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              Сохранить копию
+            </button>
+            <label class="cursor-pointer bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              Загрузить копию
+              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <button id="resetDemoBtn" type="button" class="bg-burgundy/80 hover:bg-burgundy text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              Сброс демо
+            </button>
+          </div>
+        </div>
+
+        <!-- Admin Subtabs -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button data-admin-tab="medicines" type="button" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 shrink-0">
+            <i data-lucide="pill" class="w-4 h-4"></i>
+            Лекарства
+          </button>
+          <button data-admin-tab="categories" type="button" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 shrink-0">
+            <i data-lucide="tags" class="w-4 h-4"></i>
+            Категории и симптомы
+          </button>
+          <button data-admin-tab="containers" type="button" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 shrink-0">
+            <i data-lucide="boxes" class="w-4 h-4"></i>
+            Контейнеры
+          </button>
+          <button data-admin-tab="logs" type="button" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 shrink-0">
+            <i data-lucide="history" class="w-4 h-4"></i>
+            Журнал приёма
+          </button>
+        </div>
+
+        <!-- Admin: Medicines Table -->
+        <div id="admin-tab-medicines" class="bg-white/95 rounded-3xl border border-[#E4DBCC] shadow-card overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-[#EEE6D8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative flex-1 max-w-md">
+              <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="adminSearchInput" type="text" placeholder="Поиск в таблице админа..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-ivory/80 border border-[#DFD5C5] focus:border-emeraldMid focus:outline-none text-sm" />
+            </div>
+            <button id="adminAddMedBtn" type="button" class="hero-gradient text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-card hover:brightness-110 transition-all">
+              <i data-lucide="plus" class="w-4 h-4 text-[#F2D08B]"></i>
+              Добавить лекарство
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-sand/70 text-xs uppercase tracking-wider text-muted border-b border-[#E4DBCC]">
+                <tr>
+                  <th class="py-3.5 px-4 font-semibold">Препарат</th>
+                  <th class="py-3.5 px-4 font-semibold">Назначение</th>
+                  <th class="py-3.5 px-4 font-semibold">Контейнер</th>
+                  <th class="py-3.5 px-4 font-semibold">Количество</th>
+                  <th class="py-3.5 px-4 font-semibold">Срок годности</th>
+                  <th class="py-3.5 px-4 font-semibold text-right">Действия</th>
+                </tr>
+              </thead>
+              <tbody id="adminMedTableBody" class="divide-y divide-[#F0E8DA]"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin: Categories & Symptoms -->
+        <div id="admin-tab-categories" class="hidden space-y-5">
+          <div class="bg-white/95 rounded-3xl border border-[#E4DBCC] p-5 sm:p-6 shadow-card">
+            <h3 class="font-serif text-xl font-bold text-emeraldDeep mb-1">Добавить новую категорию или симптом</h3>
+            <p class="text-xs text-muted mb-4">Они сразу появятся в фильтрах, умном поиске и в разделе «Что болит?».</p>
+            <form id="addCategoryForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <input id="catEmojiInput" type="text" maxlength="4" placeholder="Иконка" value="💊" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-ivory border border-[#DFD5C5] focus:border-emeraldMid focus:outline-none text-center text-lg" />
+              <input id="catNameInput" type="text" required placeholder="Название (например: Боль в спине)" class="sm:col-span-4 px-3.5 py-2.5 rounded-xl bg-ivory border border-[#DFD5C5] focus:border-emeraldMid focus:outline-none text-sm" />
+              <input id="catKeywordsInput" type="text" placeholder="Ключевые слова (через запятую)" class="sm:col-span-4 px-3.5 py-2.5 rounded-xl bg-ivory border border-[#DFD5C5] focus:border-emeraldMid focus:outline-none text-sm" />
+              <button type="submit" class="sm:col-span-2 hero-gradient text-white text-sm font-semibold px-4 py-2.5 rounded-xl hover:brightness-110 transition-all">
+                Добавить
+              </button>
+            </form>
+          </div>
+          <div id="adminCategoriesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Admin: Containers -->
+        <div id="admin-tab-containers" class="hidden space-y-5">
+          <div class="bg-white/95 rounded-3xl border border-[#E4DBCC] p-5 sm:p-6 shadow-card">
+            <h3 class="font-serif text-xl font-bold text-emeraldDeep mb-1">Добавить контейнер или полку</h3>
+            <p class="text-xs text-muted mb-4">Например: «Контейнер 4 — Витамины», «Холодильник — дверца».</p>
+            <form id="addContainerForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <input id="contNameInput" type="text" required placeholder="Название контейнера" class="sm:col-span-5 px-3.5 py-2.5 rounded-xl bg-ivory border border-[#DFD5C5] focus:border-emeraldMid focus:outline-none text-sm" />
+              <input id="contLocationInput" type="text" placeholder="Где стоит (например: Шкаф в спальне)" class="sm:col-span-5 px-3.5 py-2.5 rounded-xl bg-ivory border border-[#DFD5C5] focus:border-emeraldMid focus:outline-none text-sm" />
+              <button type="submit" class="sm:col-span-2 hero-gradient text-white text-sm font-semibold px-4 py-2.5 rounded-xl hover:brightness-110 transition-all">
+                Добавить
+              </button>
+            </form>
+          </div>
+          <div id="adminContainersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Admin: Intake Logs -->
+        <div id="admin-tab-logs" class="hidden bg-white/95 rounded-3xl border border-[#E4DBCC] p-5 sm:p-6 shadow-card space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-emeraldDeep">Журнал приёма лекарств</h3>
+              <p class="text-xs text-muted mt-0.5">Помогает не забыть, кто, когда и какое лекарство принял.</p>
+            </div>
+            <button id="clearLogsBtn" type="button" class="px-3.5 py-2 rounded-xl bg-burgundyLight text-burgundy text-xs font-semibold hover:brightness-95 transition-all">
+              Очистить журнал
+            </button>
+          </div>
+          <div id="adminLogsList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- Medical Safety Note -->
+      <footer class="mt-10 pt-5 border-t border-[#E4DBCC] text-center">
+        <p class="text-xs text-muted max-w-2xl mx-auto leading-relaxed">
+          Данные сохраняются в вашем браузере (localStorage) — для переноса на другое устройство используйте резервную копию в Админ-панели.
+          Приложение создано для учёта домашней аптечки и не заменяет консультацию врача. Перед приёмом проверяйте инструкцию и срок годности на упаковке.
+        </p>
+      </footer>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 glass-nav border-t border-[#DFD5C5] px-1.5 py-1.5 flex items-center justify-around" aria-label="Мобильная навигация">
+      <button data-view="home" type="button" class="mob-tab flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium transition-all">
+        <i data-lucide="layout-grid" class="w-5 h-5"></i>
+        <span>Аптечка</span>
+      </button>
+      <button data-view="symptoms" type="button" class="mob-tab flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium transition-all">
+        <i data-lucide="stethoscope" class="w-5 h-5"></i>
+        <span>Симптомы</span>
+      </button>
+      <button data-view="containers" type="button" class="mob-tab flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium transition-all">
+        <i data-lucide="boxes" class="w-5 h-5"></i>
+        <span>Места</span>
+      </button>
+      <button data-view="shopping" type="button" class="mob-tab flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium transition-all relative">
+        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+        <span>Докупить</span>
+        <span id="mobShopBadge" class="hidden absolute top-0.5 right-1 w-4 h-4 rounded-full bg-burgundy text-white text-[9px] font-bold flex items-center justify-center">0</span>
+      </button>
+      <button data-view="admin" type="button" id="mobAdminNavBtn" class="mob-tab flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium transition-all">
+        <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+        <span>Админ</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Medicine Detail Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-emeraldDeep/45 backdrop-blur-sm">
+    <div class="modal-panel bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-hidden shadow-2xl border border-[#E4DBCC] flex flex-col">
+      <div id="detailModalHeader" class="p-5 hero-gradient text-white flex items-start justify-between gap-3"></div>
+      <div id="detailModalBody" class="p-6 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Medicine Add/Edit Modal -->
+  <div id="medModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-emeraldDeep/45 backdrop-blur-sm">
+    <div class="modal-panel bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col border border-[#E4DBCC]">
+      <div class="px-6 py-4 hero-gradient text-white flex items-center justify-between">
+        <div>
+          <h3 id="medModalTitle" class="font-serif text-xl font-bold">Добавить лекарство</h3>
+          <p class="text-xs text-white/75">Укажите точное место хранения и срок годности</p>
+        </div>
+        <button id="closeMedModalBtn" type="button" class="p-2 rounded-xl hover:bg-white/15 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="medForm" class="p-6 overflow-y-auto space-y-4">
+        <input id="medIdInput" type="hidden" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-ink mb-1.5">Название лекарства *</label>
+            <input id="medNameInput" type="text" required placeholder="Например: Ибупрофен" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-[#DFD5C5] focus:border-emeraldMid focus:outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-ink mb-1.5">Действующее вещество / форма</label>
+            <input id="medSubstanceInput" type="text" placeholder="Например: ибупрофен 400 мг, таблетки" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-[#DFD5C5] focus:border-emeraldMid focus:outline-none text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-ink mb-1.5">Количество *</label>
+            <input id="medQtyInput" type="number" min="0" step="1" required value="1" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-[#DFD5C5] focus:border-emeraldMid focus:outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-ink mb-1.5">Единица измерения</label>
+            <select id="medUnitInput" class="w-full px-3 py-2.5 rounded-xl bg-ivory border border-[#DFD5C5] focus:border-emeraldMid focus:outline-none text-sm">
+              <option value="уп.">уп. (упаковок)</option>
+              <option value="пач.">пач. (пачек)</option>
+              <option value="бут.">бут. (бутылок)</option>
+              <option value="фл.">фл. (флаконов)</option>
+              <option value="шт.">шт. (штук / таб.)</option>
+              <option value="блист.">блист. (блистеров)</option>
+              <option value="тюб.">тюб. (тюбиков)</option>
+              <option value="пак.">пак. (пакетиков)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-ink mb-1.5">Срок годности *</label>
+            <input id="medExpiryInput" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-ivory border border-[#DFD5C5] focus:border-emeraldMid focus:outline-none text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-ink mb-1.5">Контейнер / место хранения *</label>
+            <select id="medContainerInput" required class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-[#DFD5C5] focus:border-emeraldMid focus:outline-none text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-ink mb-1.5">Мало осталось при количестве ≤</label>
+            <input id="medLowStockInput" type="number" min="0" step="1" value="1" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-[#DFD5C5] focus:border-emeraldMid focus:outline-none text-sm" />
+          </div>
+        </div>
+
+        <!-- Opened package tracking (smart feature) -->
+        <div class="rounded-2xl bg-ivory/80 border border-[#E4DBCC] p-3.5 space-y-2.5">
+          <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-emeraldDeep">
+            <input id="medOpenedToggle" type="checkbox" class="accent-emeraldDeep w-4 h-4" />
+            <span>Упаковка / флакон уже вскрыты (контроль срока после вскрытия)</span>
+          </label>
+          <div id="openedFields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-[11px] font-medium text-muted mb-1">Дата вскрытия</label>
+              <input id="medOpenedDateInput" type="date" class="w-full px-3 py-2 rounded-xl bg-white border border-[#DFD5C5] text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-muted mb-1">Годен после вскрытия (дней)</label>
+              <input id="medOpenedDaysInput" type="number" min="1" placeholder="Например: 30 или 90" class="w-full px-3 py-2 rounded-xl bg-white border border-[#DFD5C5] text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-ink mb-2">Категории и симптомы (для быстрого поиска)</label>
+          <div id="medCategoryCheckboxes" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-ink mb-1.5">Для чего это лекарство *</label>
+          <textarea id="medPurposeInput" required rows="2" placeholder="Коротко: от головной и зубной боли, снижает температуру..." class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-[#DFD5C5] focus:border-emeraldMid focus:outline-none text-sm resize-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-ink mb-1.5">Заметка / дозировка (необязательно)</label>
+          <input id="medNotesInput" type="text" placeholder="Например: принимать после еды, не чаще 3 раз в день" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-[#DFD5C5] focus:border-emeraldMid focus:outline-none text-sm" />
+        </div>
+
+        <div class="pt-3 border-t border-[#EEE6D8] flex items-center justify-end gap-3">
+          <button id="cancelMedModalBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:bg-sand transition-colors">Отмена</button>
+          <button type="submit" class="hero-gradient text-white text-sm font-semibold px-6 py-2.5 rounded-xl shadow-card hover:brightness-110 transition-all">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-emeraldDeep/45 backdrop-blur-sm">
+    <div class="modal-panel bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl border border-[#E4DBCC]">
+      <div class="w-12 h-12 rounded-2xl bg-burgundyLight text-burgundy flex items-center justify-center mb-4">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <h3 id="confirmTitle" class="font-serif text-xl font-bold text-ink">Удалить запись?</h3>
+      <p id="confirmText" class="text-sm text-muted mt-1.5 leading-relaxed">Это действие нельзя отменить.</p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-muted hover:bg-sand transition-colors">Отмена</button>
+        <button id="confirmOkBtn" type="button" class="bg-burgundy hover:brightness-110 text-white text-sm font-semibold px-5 py-2 rounded-xl transition-all">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 right-4 z-[110] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <script>
+    const STORAGE_KEY = 'aptechka_dom_v2';
+    const ROLE_KEY = 'aptechka_dom_role';
+
+    const ADMIN_CREDS = {
+      login: 'abdullo',
+      pass: 'abdullo2007',
+    };
+
+    const DEFAULT_DATA = {
+      containers: [
+        { id: 'c1', name: 'Контейнер 1', location: 'Верхняя полка (Обезболивающие и жар)' },
+        { id: 'c2', name: 'Контейнер 2', location: 'Средняя полка (Простуда, горло, нос)' },
+        { id: 'c3', name: 'Контейнер 3', location: 'Нижняя полка (Живот, аллергия, раны)' },
+      ],
+      categories: [
+        { id: 'headache', name: 'Головная боль', emoji: '🤕', keywords: 'голова болит мигрень боль обезболивающее спазм' },
+        { id: 'throat', name: 'Боль в горле', emoji: '🧣', keywords: 'горло болит першение глотать ангина спрей леденцы' },
+        { id: 'fever', name: 'Температура', emoji: '🌡️', keywords: 'жар температура лихорадка озноб простуда грипп' },
+        { id: 'nose', name: 'Насморк', emoji: '🌬️', keywords: 'нос заложен сопли насморк капли спрей пазухи' },
+        { id: 'stomach', name: 'Живот и пищеварение', emoji: '🫃', keywords: 'живот желудок тошнота изжога отравление диарея спазм кишечник' },
+        { id: 'allergy', name: 'Аллергия', emoji: '🌿', keywords: 'аллергия зуд сыпь чихание отек антигистаминное' },
+        { id: 'cough', name: 'Кашель', emoji: '💨', keywords: 'кашель мокрота бронхи сироп простуда' },
+        { id: 'wounds', name: 'Порезы и ожоги', emoji: '🩹', keywords: 'рана порез ожог царапина ушиб антисептик пластырь бинт' },
+      ],
+      medicines: [
+        {
+          id: 'm1',
+          name: 'Ибупрофен',
+          substance: 'ибупрофен 400 мг, таблетки',
+          quantity: 2,
+          unit: 'уп.',
+          lowStock: 1,
+          expiry: '2028-04-15',
+          containerId: 'c1',
+          categories: ['headache', 'fever'],
+          purpose: 'От головной, зубной и мышечной боли, хорошо снижает температуру.',
+          notes: 'Принимать после еды, запивать водой.',
+          addedAt: '2026-11-10',
+        },
+        {
+          id: 'm2',
+          name: 'Парацетамол',
+          substance: 'парацетамол 500 мг, таблетки',
+          quantity: 1,
+          unit: 'пач.',
+          lowStock: 1,
+          expiry: '2027-09-30',
+          containerId: 'c1',
+          categories: ['fever', 'headache'],
+          purpose: 'Жаропонижающее и лёгкое обезболивающее при простуде и головной боли.',
+          notes: 'Не превышать суточную дозу, указанную в инструкции.',
+          addedAt: '2026-10-05',
+        },
+        {
+          id: 'm3',
+          name: 'Стрепсилс (леденцы)',
+          substance: 'амилметакрезол + дихлорбензиловый спирт',
+          quantity: 1,
+          unit: 'уп.',
+          lowStock: 1,
+          expiry: '2027-01-25',
+          containerId: 'c2',
+          categories: ['throat'],
+          purpose: 'Смягчает боль в горле, першение и неприятные ощущения при глотании.',
+          notes: 'Рассасывать каждые 2–3 часа, потом 30 мин не пить.',
+          addedAt: '2026-09-18',
+        },
+        {
+          id: 'm4',
+          name: 'Мирамистин',
+          substance: 'антисептический раствор 0,01%, 150 мл',
+          quantity: 1,
+          unit: 'бут.',
+          lowStock: 1,
+          expiry: '2028-02-12',
+          containerId: 'c2',
+          categories: ['throat', 'wounds'],
+          purpose: 'Полоскание и орошение горла при боли, а также обработка царапин и ран.',
+          notes: 'Хранить с закрытой насадкой-распылителем.',
+          addedAt: '2026-12-01',
+        },
+        {
+          id: 'm5',
+          name: 'Аквалор (морская вода)',
+          substance: 'изотонический раствор, спрей 125 мл',
+          quantity: 2,
+          unit: 'фл.',
+          lowStock: 1,
+          expiry: '2028-07-20',
+          containerId: 'c2',
+          categories: ['nose'],
+          purpose: 'Промывание и увлажнение носа при насморке, сухости и заложенности.',
+          notes: 'Подходит для ежедневного ухода.',
+          addedAt: '2026-12-08',
+        },
+        {
+          id: 'm6',
+          name: 'Оксиметазолин (капли)',
+          substance: 'оксиметазолин 0,05%, 10 мл',
+          quantity: 1,
+          unit: 'фл.',
+          lowStock: 1,
+          expiry: '2026-10-01',
+          containerId: 'c2',
+          categories: ['nose'],
+          purpose: 'Сосудосуживающие капли при сильной заложенности носа.',
+          notes: 'Внимание: истёк срок годности — нужно заменить!',
+          addedAt: '2025-08-12',
+        },
+        {
+          id: 'm7',
+          name: 'Сироп от кашля (Амброксол)',
+          substance: 'амброксол 15 мг/5 мл, 100 мл',
+          quantity: 1,
+          unit: 'бут.',
+          lowStock: 1,
+          expiry: '2027-02-08',
+          opened: true,
+          openedDate: '2026-10-20',
+          openedDays: 90,
+          containerId: 'c2',
+          categories: ['cough'],
+          purpose: 'Помогает разжижать и выводить мокроту при влажном кашле.',
+          notes: 'Есть мерный стаканчик в коробке.',
+          addedAt: '2026-08-22',
+        },
+        {
+          id: 'm8',
+          name: 'Смекта',
+          substance: 'смектит диоктаэдрический, порошок',
+          quantity: 6,
+          unit: 'пак.',
+          lowStock: 3,
+          expiry: '2028-05-10',
+          containerId: 'c3',
+          categories: ['stomach'],
+          purpose: 'Сорбент при расстройстве желудка, диарее и пищевом дискомфорте.',
+          notes: 'Растворить 1 пакетик в полстакана воды.',
+          addedAt: '2026-11-28',
+        },
+        {
+          id: 'm9',
+          name: 'Но-шпа (Дротаверин)',
+          substance: 'дротаверин 40 мг, таблетки',
+          quantity: 2,
+          unit: 'блист.',
+          lowStock: 1,
+          expiry: '2027-11-18',
+          containerId: 'c1',
+          categories: ['stomach', 'headache'],
+          purpose: 'Снимает спазмы в животе и спазматическую головную боль.',
+          notes: 'Удобно держать в первом контейнере.',
+          addedAt: '2026-11-02',
+        },
+        {
+          id: 'm10',
+          name: 'Цетиризин',
+          substance: 'цетиризин 10 мг, таблетки',
+          quantity: 1,
+          unit: 'уп.',
+          lowStock: 1,
+          expiry: '2026-09-10',
+          containerId: 'c3',
+          categories: ['allergy'],
+          purpose: 'От сезонной аллергии, чихания, зуда и крапивницы.',
+          notes: 'Просрочен — заменить перед весенним сезоном.',
+          addedAt: '2025-05-14',
+        },
+        {
+          id: 'm11',
+          name: 'Пантенол спрей',
+          substance: 'декспантенол 5%, 130 г',
+          quantity: 1,
+          unit: 'фл.',
+          lowStock: 1,
+          expiry: '2027-12-30',
+          containerId: 'c3',
+          categories: ['wounds'],
+          purpose: 'Ускоряет заживление при лёгких бытовых ожогах, ссадинах и сухости кожи.',
+          notes: 'Встряхнуть перед нанесением.',
+          addedAt: '2026-10-19',
+        },
+        {
+          id: 'm12',
+          name: 'Набор пластырей и бинт',
+          substance: 'стерильный бинт + бактерицидные пластыри',
+          quantity: 12,
+          unit: 'шт.',
+          lowStock: 4,
+          expiry: '2029-03-01',
+          containerId: 'c3',
+          categories: ['wounds'],
+          purpose: 'Для быстрой перевязки порезов, мозолей и мелких травм.',
+          notes: 'Разные размеры в зип-пакете.',
+          addedAt: '2026-12-10',
+        },
+      ],
+      logs: [],
+    };
+
+    const state = {
+      role: null, // 'guest' | 'admin' | null
+      data: loadData(),
+      view: 'home',
+      adminTab: 'medicines',
+      search: '',
+      statusFilter: 'all',
+      categoryFilter: 'all',
+      containerFilter: 'all',
+      sortBy: 'expiryAsc',
+      selectedSymptom: 'throat',
+      pendingDelete: null,
+    };
+
+    function isAdmin() {
+      return state.role === 'admin';
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('aptechka_dom_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.medicines) && Array.isArray(parsed.categories) && Array.isArray(parsed.containers)) {
+            if (!Array.isArray(parsed.logs)) parsed.logs = [];
+            return parsed;
+          }
+        }
+      } catch (e) { /* fallback */ }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      } catch (e) { /* ignore */ }
+    }
+
+    function saveRole(role) {
+      try {
+        if (role) localStorage.setItem(ROLE_KEY, role);
+        else localStorage.removeItem(ROLE_KEY);
+      } catch (e) { /* ignore */ }
+    }
+
+    function loadRole() {
+      try {
+        const r = localStorage.getItem(ROLE_KEY);
+        if (r === 'admin' || r === 'guest') return r;
+      } catch (e) { /* ignore */ }
+      return null;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function uid(prefix) {
+      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    }
+
+    function getEffectiveExpiryDate(med) {
+      let boxDate = med.expiry || null;
+      let openedExp = null;
+      if (med.opened && med.openedDate && Number(med.openedDays) > 0) {
+        const d = new Date(med.openedDate + 'T00:00:00');
+        if (!isNaN(d.getTime())) {
+          d.setDate(d.getDate() + Number(med.openedDays));
+          openedExp = d.toISOString().slice(0, 10);
+        }
+      }
+      if (openedExp && boxDate && openedExp < boxDate) {
+        return { date: openedExp, fromOpened: true };
+      }
+      return { date: boxDate, fromOpened: false };
+    }
+
+    function getExpiryInfo(medOrDate) {
+      const isObj = typeof medOrDate === 'object' && medOrDate !== null;
+      const eff = isObj ? getEffectiveExpiryDate(medOrDate) : { date: medOrDate, fromOpened: false };
+      const dateStr = eff.date;
+
+      if (!dateStr) return { status: 'valid', days: 999, label: 'Не указан', short: '—', formatted: '—', badgeClass: 'bg-sand text-muted', barClass: 'bg-muted', fromOpened: false };
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const exp = new Date(dateStr + 'T00:00:00');
+      if (isNaN(exp.getTime())) return { status: 'valid', days: 999, label: dateStr, short: dateStr, formatted: dateStr, badgeClass: 'bg-sand text-muted', barClass: 'bg-muted', fromOpened: false };
+
+      const days = Math.round((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+      const formatted = exp.toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric' });
+      const openedNote = eff.fromOpened ? ' (после вскрытия)' : '';
+
+      if (days < 0) {
+        return {
+          status: 'expired',
+          days,
+          label: `Просрочен${openedNote} (${formatted})`,
+          short: eff.fromOpened ? 'Истёк (вскр.)' : 'Просрочен',
+          formatted,
+          badgeClass: 'bg-burgundyLight text-burgundy border border-burgundy/25',
+          barClass: 'bg-burgundy',
+          fromOpened: eff.fromOpened,
+        };
+      }
+      if (days <= 60) {
+        return {
+          status: 'soon',
+          days,
+          label: `Скоро истечёт${openedNote} (${days} дн.)`,
+          short: `Осталось ${days} дн.`,
+          formatted,
+          badgeClass: 'bg-amberLight text-amberWarn border border-amberWarn/25',
+          barClass: 'bg-amberWarn',
+          fromOpened: eff.fromOpened,
+        };
+      }
+      return {
+        status: 'valid',
+        days,
+        label: `Годен до ${formatted}${openedNote}`,
+        short: 'Годен',
+        formatted,
+        badgeClass: 'bg-emeraldSoft text-emeraldMid border border-emeraldMid/20',
+        barClass: 'bg-emeraldMid',
+        fromOpened: eff.fromOpened,
+      };
+    }
+
+    function getContainerById(id) {
+      return state.data.containers.find(c => c.id === id) || { id: '', name: 'Не указан', location: '' };
+    }
+
+    function getCategoryById(id) {
+      return state.data.categories.find(c => c.id === id);
+    }
+
+    function getShoppingItems() {
+      const items = [];
+      state.data.medicines.forEach(m => {
+        const exp = getExpiryInfo(m);
+        const qty = Number(m.quantity);
+        const low = qty <= Number(m.lowStock ?? 1);
+        const reasons = [];
+        let priority = 3;
+
+        if (exp.status === 'expired') {
+          reasons.push({ text: exp.fromOpened ? 'Истёк после вскрытия' : 'Просрочен', cls: 'bg-burgundyLight text-burgundy' });
+          priority = 0;
+        }
+        if (qty === 0) {
+          reasons.push({ text: 'Закончилось (0)', cls: 'bg-burgundyLight text-burgundy' });
+          priority = Math.min(priority, 0);
+        } else if (low) {
+          reasons.push({ text: `Мало (${qty} ${m.unit})`, cls: 'bg-amberLight text-amberWarn' });
+          priority = Math.min(priority, 1);
+        }
+        if (exp.status === 'soon') {
+          reasons.push({ text: `Истечёт через ${exp.days} дн.`, cls: 'bg-amberLight text-amberWarn' });
+          priority = Math.min(priority, 2);
+        }
+
+        if (reasons.length > 0) {
+          items.push({ med: m, exp, reasons, priority });
+        }
+      });
+      return items.sort((a, b) => a.priority - b.priority || a.med.name.localeCompare(b.med.name, 'ru'));
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const styles = {
+        success: 'bg-emeraldDeep text-white border border-gold/40',
+        warn: 'bg-[#7A440B] text-white border border-amber-300/40',
+        error: 'bg-burgundy text-white border border-red-200/40',
+      };
+      el.className = `toast-item pointer-events-auto rounded-2xl px-4 py-3 text-sm font-medium shadow-lift flex items-center gap-2.5 ${styles[type] || styles.success}`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-gold shrink-0"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function showAuthOverlay(prefillAdmin = false) {
+      document.getElementById('authErrorMsg').classList.add('hidden');
+      document.getElementById('loginPassword').value = '';
+      if (!prefillAdmin) document.getElementById('loginUsername').value = '';
+      document.getElementById('authOverlay').classList.remove('hidden');
+      document.getElementById('appShell').classList.add('opacity-0', 'pointer-events-none');
+      refreshIcons();
+      if (prefillAdmin) {
+        setTimeout(() => document.getElementById('loginUsername').focus(), 120);
+      }
+    }
+
+    function enterApp(role) {
+      state.role = role;
+      saveRole(role);
+      document.getElementById('authOverlay').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('opacity-0', 'pointer-events-none');
+      applyRoleUI();
+      if (!isAdmin() && state.view === 'admin') {
+        state.view = 'home';
+      }
+      switchView(state.view);
+    }
+
+    function applyRoleUI() {
+      const admin = isAdmin();
+      const roleBadge = document.getElementById('roleBadge');
+      if (admin) {
+        roleBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border bg-goldLight text-[#8A5D12] border-gold/40';
+        roleBadge.innerHTML = `<i data-lucide="crown" class="w-3.5 h-3.5"></i><span>Админ</span>`;
+      } else {
+        roleBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border bg-emeraldSoft text-emeraldDeep border-emeraldMid/20';
+        roleBadge.innerHTML = `<i data-lucide="eye" class="w-3.5 h-3.5"></i><span>Гость</span>`;
+      }
+
+      document.getElementById('quickAddBtn').classList.toggle('hidden', !admin);
+      document.getElementById('quickAddBtn').classList.toggle('flex', admin);
+      document.getElementById('addContainerFromViewBtn').classList.toggle('hidden', !admin);
+      document.getElementById('addContainerFromViewBtn').classList.toggle('flex', admin);
+
+      document.getElementById('desktopAdminNavBtn').classList.toggle('hidden', !admin);
+      document.getElementById('mobAdminNavBtn').classList.toggle('hidden', !admin);
+
+      document.getElementById('switchRoleLabel').textContent = admin ? 'Выйти' : 'Вход админа';
+      refreshIcons();
+    }
+
+    function updateShoppingBadges() {
+      const count = getShoppingItems().length;
+      const d = document.getElementById('navShopBadge');
+      const m = document.getElementById('mobShopBadge');
+      [d, m].forEach(el => {
+        if (!el) return;
+        el.textContent = count;
+        el.classList.toggle('hidden', count === 0);
+      });
+    }
+
+    function switchView(view) {
+      if (view === 'admin' && !isAdmin()) {
+        showToast('Для доступа к админ-панели войдите как администратор', 'warn');
+        showAuthOverlay(true);
+        return;
+      }
+      state.view = view;
+      ['home', 'symptoms', 'containers', 'shopping', 'admin'].forEach(v => {
+        const section = document.getElementById(`view-${v}`);
+        if (section) section.classList.toggle('hidden', v !== view);
+      });
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.view === view;
+        btn.className = active
+          ? 'nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5 hero-gradient text-white shadow-card'
+          : 'nav-tab px-3.5 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-1.5 text-muted hover:text-emeraldDeep hover:bg-white/60';
+      });
+
+      document.querySelectorAll('.mob-tab').forEach(btn => {
+        const active = btn.dataset.view === view;
+        btn.className = active
+          ? 'mob-tab flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] font-semibold transition-all text-emeraldDeep bg-emeraldSoft relative'
+          : 'mob-tab flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium transition-all text-muted relative';
+      });
+
+      updateShoppingBadges();
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchAdminTab(tab) {
+      state.adminTab = tab;
+      ['medicines', 'categories', 'containers', 'logs'].forEach(t => {
+        const el = document.getElementById(`admin-tab-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tab);
+      });
+      renderAdmin();
+    }
+
+    function matchesSearch(med, query) {
+      if (!query) return true;
+      const q = query.trim().toLowerCase();
+      if (!q) return true;
+      const container = getContainerById(med.containerId);
+      const catsText = (med.categories || [])
+        .map(cid => {
+          const c = getCategoryById(cid);
+          return c ? `${c.name} ${c.keywords || ''}` : '';
+        })
+        .join(' ');
+      const haystack = `${med.name} ${med.substance || ''} ${med.purpose || ''} ${med.notes || ''} ${container.name} ${container.location} ${catsText}`.toLowerCase();
+      return q.split(/\s+/).filter(Boolean).every(tok => haystack.includes(tok));
+    }
+
+    function getFilteredMedicines() {
+      let list = state.data.medicines.filter(med => {
+        if (!matchesSearch(med, state.search)) return false;
+        if (state.containerFilter !== 'all' && med.containerId !== state.containerFilter) return false;
+        if (state.categoryFilter !== 'all' && !(med.categories || []).includes(state.categoryFilter)) return false;
+
+        const exp = getExpiryInfo(med);
+        const isLow = Number(med.quantity) <= Number(med.lowStock ?? 1);
+        if (state.statusFilter === 'valid' && exp.status !== 'valid') return false;
+        if (state.statusFilter === 'soon' && exp.status !== 'soon') return false;
+        if (state.statusFilter === 'expired' && exp.status !== 'expired') return false;
+        if (state.statusFilter === 'low' && !isLow) return false;
+
+        return true;
+      });
+
+      return [...list].sort((a, b) => {
+        if (state.sortBy === 'expiryAsc') {
+          const da = getEffectiveExpiryDate(a).date || '9999-12-31';
+          const db = getEffectiveExpiryDate(b).date || '9999-12-31';
+          return da.localeCompare(db);
+        }
+        if (state.sortBy === 'nameAsc') return a.name.localeCompare(b.name, 'ru');
+        if (state.sortBy === 'qtyAsc') return Number(a.quantity) - Number(b.quantity);
+        if (state.sortBy === 'newest') return (b.addedAt || '').localeCompare(a.addedAt || '');
+        return 0;
+      });
+    }
+
+    function computeStats() {
+      const meds = state.data.medicines;
+      let expired = 0, soon = 0, low = 0, valid = 0;
+      meds.forEach(m => {
+        const exp = getExpiryInfo(m);
+        if (exp.status === 'expired') expired++;
+        else if (exp.status === 'soon') soon++;
+        else valid++;
+        if (Number(m.quantity) <= Number(m.lowStock ?? 1)) low++;
+      });
+      return { total: meds.length, valid, soon, expired, low };
+    }
+
+    function renderHome() {
+      const stats = computeStats();
+      const heroStats = document.getElementById('heroStats');
+      heroStats.innerHTML = `
+        <div class="bg-white/10 border border-white/15 rounded-2xl p-3.5 backdrop-blur-sm">
+          <div class="text-2xl font-serif font-bold text-white">${stats.total}</div>
+          <div class="text-[11px] text-white/75 mt-0.5">Всего препаратов</div>
+        </div>
+        <div class="bg-white/10 border border-white/15 rounded-2xl p-3.5 backdrop-blur-sm">
+          <div class="text-2xl font-serif font-bold text-[#9CE2C6]">${stats.valid}</div>
+          <div class="text-[11px] text-white/75 mt-0.5">Годные к приёму</div>
+        </div>
+        <button type="button" data-quick-status="soon" class="text-left bg-amberWarn/25 hover:bg-amberWarn/35 border border-amber-300/30 rounded-2xl p-3.5 transition-colors">
+          <div class="text-2xl font-serif font-bold text-[#FFD599]">${stats.soon}</div>
+          <div class="text-[11px] text-white/85 mt-0.5">Скоро истекут</div>
+        </button>
+        <button type="button" data-quick-status="expired" class="text-left bg-burgundy/40 hover:bg-burgundy/60 border border-red-300/30 rounded-2xl p-3.5 transition-colors ${stats.expired > 0 ? 'status-pulse' : ''}">
+          <div class="text-2xl font-serif font-bold text-[#FFD1D1]">${stats.expired}</div>
+          <div class="text-[11px] text-white/90 mt-0.5">Просрочены</div>
+        </button>
+      `;
+      heroStats.querySelectorAll('[data-quick-status]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.statusFilter = btn.dataset.quickStatus;
+          renderHome();
+        });
+      });
+
+      const alertBanner = document.getElementById('alertBanner');
+      if (stats.expired > 0 || stats.soon > 0) {
+        alertBanner.className = 'rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ' +
+          (stats.expired > 0 ? 'bg-burgundyLight border-burgundy/25 text-burgundy' : 'bg-amberLight border-amberWarn/25 text-amberWarn');
+        const parts = [];
+        if (stats.expired > 0) parts.push(`<strong>${stats.expired}</strong> просрочено`);
+        if (stats.soon > 0) parts.push(`<strong>${stats.soon}</strong> истекает в ближайшие 60 дней`);
+        alertBanner.innerHTML = `
+          <div class="flex items-start sm:items-center gap-3 text-sm">
+            <i data-lucide="alert-triangle" class="w-5 h-5 shrink-0 mt-0.5 sm:mt-0"></i>
+            <span>Требует внимания: ${parts.join(' и ')}. Проверьте их в списке покупок, чтобы не принять старое лекарство.</span>
+          </div>
+          <button type="button" id="showProblemMedsBtn" class="self-start sm:self-center shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/90 hover:bg-white border border-current/20 transition-colors">
+            Показать
+          </button>
+        `;
+        document.getElementById('showProblemMedsBtn').addEventListener('click', () => {
+          state.statusFilter = stats.expired > 0 ? 'expired' : 'soon';
+          renderHome();
+        });
+      } else {
+        alertBanner.className = 'hidden';
+      }
+
+      // Recent intake strip
+      const logStrip = document.getElementById('recentLogStrip');
+      const recent = (state.data.logs || []).slice(0, 2);
+      if (recent.length > 0) {
+        logStrip.className = 'rounded-2xl bg-white/90 border border-[#E4DBCC] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs';
+        logStrip.innerHTML = `
+          <div class="flex items-center gap-2 text-emeraldDeep font-semibold">
+            <i data-lucide="clock" class="w-4 h-4 text-gold"></i>
+            <span>Последний приём:</span>
+            <span class="font-normal text-ink">${recent.map(l => `<strong>${escapeHtml(l.medName)}</strong> (${escapeHtml(l.timeLabel)})`).join(' • ')}</span>
+          </div>
+          ${isAdmin() ? `<button type="button" id="openLogsQuickBtn" class="text-emeraldMid font-semibold hover:underline">Весь журнал</button>` : ''}
+        `;
+        const b = document.getElementById('openLogsQuickBtn');
+        if (b) b.addEventListener('click', () => { switchView('admin'); switchAdminTab('logs'); });
+      } else {
+        logStrip.className = 'hidden';
+      }
+
+      const contSel = document.getElementById('containerFilter');
+      contSel.innerHTML = `<option value="all">Все контейнеры</option>` +
+        state.data.containers.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+      contSel.value = state.containerFilter;
+
+      const statusDefs = [
+        { id: 'all', label: 'Все', count: stats.total },
+        { id: 'valid', label: 'Годные', count: stats.valid },
+        { id: 'soon', label: 'Скоро истекут', count: stats.soon },
+        { id: 'expired', label: 'Просрочено', count: stats.expired },
+        { id: 'low', label: 'Мало осталось', count: stats.low },
+      ];
+      const statusPills = document.getElementById('statusPills');
+      statusPills.innerHTML = statusDefs.map(s => {
+        const active = state.statusFilter === s.id;
+        return `<button type="button" data-status="${s.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+          active ? 'hero-gradient text-white shadow-sm' : 'bg-ivory hover:bg-sand text-ink/80 border border-[#E4DBCC]'
+        }"><span>${s.label}</span><span class="px-1.5 py-0.5 rounded-md text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-white text-muted'}">${s.count}</span></button>`;
+      }).join('');
+      statusPills.querySelectorAll('[data-status]').forEach(btn => {
+        btn.addEventListener('click', () => { state.statusFilter = btn.dataset.status; renderHome(); });
+      });
+
+      const categoryChips = document.getElementById('categoryChips');
+      const allActive = state.categoryFilter === 'all';
+      categoryChips.innerHTML =
+        `<button type="button" data-cat="all" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+          allActive ? 'bg-gold text-emeraldDeep shadow-sm' : 'bg-ivory hover:bg-sand text-ink/80 border border-[#E4DBCC]'
+        }">Все категории</button>` +
+        state.data.categories.map(c => {
+          const active = state.categoryFilter === c.id;
+          return `<button type="button" data-cat="${escapeHtml(c.id)}" class="px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
+            active ? 'bg-gold text-emeraldDeep font-semibold shadow-sm' : 'bg-ivory hover:bg-sand text-ink/85 border border-[#E4DBCC]'
+          }"><span>${escapeHtml(c.emoji || '💊')}</span><span>${escapeHtml(c.name)}</span></button>`;
+        }).join('');
+      categoryChips.querySelectorAll('[data-cat]').forEach(btn => {
+        btn.addEventListener('click', () => { state.categoryFilter = btn.dataset.cat; renderHome(); });
+      });
+
+      const hasFilters = state.search.trim() !== '' || state.statusFilter !== 'all' || state.categoryFilter !== 'all' || state.containerFilter !== 'all';
+      document.getElementById('resetFiltersBtn').classList.toggle('hidden', !hasFilters);
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.search);
+
+      const filtered = getFilteredMedicines();
+      document.getElementById('resultCount').textContent = `Найдено: ${filtered.length} из ${stats.total}`;
+
+      const grid = document.getElementById('medicineGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white/90 rounded-3xl border border-[#E4DBCC] p-10 text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-sand flex items-center justify-center text-muted mb-3">
+              <i data-lucide="search-x" class="w-7 h-7"></i>
+            </div>
+            <h3 class="font-serif text-xl font-bold text-emeraldDeep">Ничего не найдено</h3>
+            <p class="text-sm text-muted mt-1.5">Попробуйте изменить запрос или сбросить фильтры.</p>
+            <div class="mt-4 flex justify-center gap-2.5">
+              <button type="button" id="emptyResetBtn" class="px-4 py-2 rounded-xl bg-sand text-ink text-sm font-medium hover:bg-[#e5dac8] transition-colors">Сбросить фильтры</button>
+              ${isAdmin() ? `<button type="button" id="emptyAddBtn" class="px-4 py-2 rounded-xl hero-gradient text-white text-sm font-semibold">Добавить лекарство</button>` : ''}
+            </div>
+          </div>
+        `;
+        document.getElementById('emptyResetBtn').addEventListener('click', resetFilters);
+        const addBtn = document.getElementById('emptyAddBtn');
+        if (addBtn) addBtn.addEventListener('click', () => openMedModal(null));
+      } else {
+        grid.innerHTML = filtered.map((med, idx) => renderMedCard(med, idx)).join('');
+        attachMedCardListeners(grid);
+      }
+
+      updateShoppingBadges();
+      refreshIcons();
+    }
+
+    function renderMedCard(med, idx = 0) {
+      const exp = getExpiryInfo(med);
+      const container = getContainerById(med.containerId);
+      const isLow = Number(med.quantity) <= Number(med.lowStock ?? 1);
+      const cats = (med.categories || []).map(id => getCategoryById(id)).filter(Boolean);
+      const delay = Math.min(idx * 30, 240);
+      const admin = isAdmin();
+
+      return `
+        <article class="card-smooth animate-in bg-white rounded-3xl border border-[#E4DBCC] overflow-hidden shadow-card flex flex-col" style="animation-delay:${delay}ms">
+          <div class="h-1.5 ${exp.barClass}"></div>
+          <div class="p-5 flex-1 flex flex-col">
+            <div class="flex items-start justify-between gap-2">
+              <button type="button" data-detail="${escapeHtml(med.id)}" class="min-w-0 text-left group">
+                <h3 class="font-serif text-lg font-bold text-emeraldDeep group-hover:text-gold transition-colors leading-snug break-words">${escapeHtml(med.name)}</h3>
+                ${med.substance ? `<p class="text-xs text-muted mt-0.5 truncate">${escapeHtml(med.substance)}</p>` : ''}
+              </button>
+              <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-semibold ${exp.badgeClass}">
+                ${escapeHtml(exp.short)}
+              </span>
+            </div>
+
+            <p class="mt-3 text-sm text-ink/85 leading-relaxed line-clamp-2 cursor-pointer" data-detail="${escapeHtml(med.id)}">${escapeHtml(med.purpose)}</p>
+
+            ${cats.length > 0 ? `
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                ${cats.slice(0, 3).map(c => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-ivory border border-[#EAE0D0] text-[11px] font-medium text-ink/80">${escapeHtml(c.emoji || '💊')} ${escapeHtml(c.name)}</span>`).join('')}
+                ${cats.length > 3 ? `<span class="px-2 py-0.5 rounded-lg bg-ivory text-[11px] text-muted">+${cats.length - 3}</span>` : ''}
+              </div>
+            ` : ''}
+
+            ${med.opened ? `<div class="mt-2.5 inline-flex items-center gap-1.5 text-[11px] text-amberWarn font-medium"><i data-lucide="package-open" class="w-3.5 h-3.5"></i> Вскрыто (${escapeHtml(med.openedDate || '')})</div>` : ''}
+
+            <div class="mt-auto pt-4 space-y-2.5">
+              <div class="flex items-center justify-between text-xs bg-ivory/90 rounded-xl px-3 py-2 border border-[#ECE3D4]">
+                <span class="flex items-center gap-1.5 font-semibold text-emeraldDeep truncate">
+                  <i data-lucide="box" class="w-3.5 h-3.5 text-gold shrink-0"></i>
+                  <span class="truncate">${escapeHtml(container.name)}</span>
+                </span>
+                <span class="text-muted shrink-0 ml-2">${escapeHtml(exp.formatted || med.expiry)}</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                ${admin ? `
+                  <div class="flex items-center gap-1.5 bg-sand/70 rounded-xl p-1 border border-[#E4DBCC]">
+                    <button type="button" data-qty-dec="${escapeHtml(med.id)}" class="w-7 h-7 rounded-lg bg-white hover:bg-emeraldSoft text-emeraldDeep flex items-center justify-center shadow-sm transition-colors font-bold" title="Уменьшить">−</button>
+                    <span class="px-2 text-xs font-bold ${isLow ? 'text-burgundy' : 'text-ink'} whitespace-nowrap">${escapeHtml(med.quantity)} ${escapeHtml(med.unit || 'уп.')}${isLow ? ' • мало' : ''}</span>
+                    <button type="button" data-qty-inc="${escapeHtml(med.id)}" class="w-7 h-7 rounded-lg bg-white hover:bg-emeraldSoft text-emeraldDeep flex items-center justify-center shadow-sm transition-colors font-bold" title="Увеличить">+</button>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-detail="${escapeHtml(med.id)}" class="p-2 rounded-xl hover:bg-goldLight text-muted hover:text-[#9A6A1D] transition-colors" title="Подробнее и приём">
+                      <i data-lucide="info" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" data-edit="${escapeHtml(med.id)}" class="p-2 rounded-xl hover:bg-emeraldSoft text-muted hover:text-emeraldDeep transition-colors" title="Изменить">
+                      <i data-lucide="pencil" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" data-del="${escapeHtml(med.id)}" class="p-2 rounded-xl hover:bg-burgundyLight text-muted hover:text-burgundy transition-colors" title="Удалить">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                ` : `
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sand/70 border border-[#E4DBCC] text-xs font-bold ${isLow ? 'text-burgundy' : 'text-ink'}">
+                    Осталось: ${escapeHtml(med.quantity)} ${escapeHtml(med.unit || 'уп.')}${isLow ? ' • мало' : ''}
+                  </span>
+                  <button type="button" data-detail="${escapeHtml(med.id)}" class="px-3 py-1.5 rounded-xl bg-emeraldSoft hover:bg-[#d7e8e1] text-emeraldDeep text-xs font-semibold transition-colors">
+                    Подробнее
+                  </button>
+                `}
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function attachMedCardListeners(root) {
+      root.querySelectorAll('[data-detail]').forEach(btn => {
+        btn.addEventListener('click', () => openDetailModal(btn.dataset.detail));
+      });
+      root.querySelectorAll('[data-qty-dec]').forEach(btn => {
+        btn.addEventListener('click', () => changeQty(btn.dataset.qtyDec, -1));
+      });
+      root.querySelectorAll('[data-qty-inc]').forEach(btn => {
+        btn.addEventListener('click', () => changeQty(btn.dataset.qtyInc, 1));
+      });
+      root.querySelectorAll('[data-edit]').forEach(btn => {
+        btn.addEventListener('click', () => openMedModal(btn.dataset.edit));
+      });
+      root.querySelectorAll('[data-del]').forEach(btn => {
+        btn.addEventListener('click', () => askDeleteMedicine(btn.dataset.del));
+      });
+    }
+
+    function openDetailModal(id) {
+      const med = state.data.medicines.find(m => m.id === id);
+      if (!med) return;
+      const exp = getExpiryInfo(med);
+      const cont = getContainerById(med.containerId);
+      const cats = (med.categories || []).map(cid => getCategoryById(cid)).filter(Boolean);
+      const admin = isAdmin();
+
+      document.getElementById('detailModalHeader').innerHTML = `
+        <div>
+          <span class="inline-flex px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-white/15 text-[#F2D08B] mb-2">${escapeHtml(exp.label)}</span>
+          <h3 class="font-serif text-2xl font-bold leading-tight">${escapeHtml(med.name)}</h3>
+          ${med.substance ? `<p class="text-xs text-white/75 mt-1">${escapeHtml(med.substance)}</p>` : ''}
+        </div>
+        <button id="closeDetailModalBtn" type="button" class="p-2 rounded-xl hover:bg-white/15 transition-colors shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      `;
+
+      document.getElementById('detailModalBody').innerHTML = `
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <div class="p-3 rounded-2xl bg-ivory border border-[#E4DBCC]">
+            <div class="text-[11px] text-muted font-medium">Где искать</div>
+            <div class="font-bold text-emeraldDeep mt-0.5">${escapeHtml(cont.name)}</div>
+            <div class="text-[11px] text-muted">${escapeHtml(cont.location || '')}</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-ivory border border-[#E4DBCC]">
+            <div class="text-[11px] text-muted font-medium">Осталось</div>
+            <div class="font-bold text-emeraldDeep mt-0.5">${escapeHtml(med.quantity)} ${escapeHtml(med.unit)}</div>
+            <div class="text-[11px] text-muted">Порог «мало»: ≤ ${escapeHtml(med.lowStock ?? 1)}</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-muted mb-1">Для чего применяется</div>
+          <p class="text-sm text-ink leading-relaxed">${escapeHtml(med.purpose)}</p>
+        </div>
+
+        ${med.notes ? `
+          <div class="p-3.5 rounded-2xl bg-goldLight/60 border border-gold/25">
+            <div class="text-xs font-bold text-[#8A5D12] mb-0.5">Заметка / инструкция</div>
+            <p class="text-sm text-ink/90">${escapeHtml(med.notes)}</p>
+          </div>
+        ` : ''}
+
+        ${med.opened ? `
+          <div class="p-3 rounded-2xl bg-amberLight border border-amberWarn/25 text-xs text-amberWarn font-medium">
+            Упаковка вскрыта ${escapeHtml(med.openedDate || '—')}. Срок годности после вскрытия: ${escapeHtml(med.openedDays || '—')} дн.
+          </div>
+        ` : ''}
+
+        ${cats.length > 0 ? `
+          <div class="flex flex-wrap gap-1.5">
+            ${cats.map(c => `<span class="px-2.5 py-1 rounded-xl bg-ivory border border-[#E4DBCC] text-xs font-medium">${escapeHtml(c.emoji || '💊')} ${escapeHtml(c.name)}</span>`).join('')}
+          </div>
+        ` : ''}
+
+        <div class="pt-3 border-t border-[#EEE6D8] flex flex-wrap items-center justify-end gap-2.5">
+          ${admin ? `
+            <button type="button" id="logIntakeBtn" class="px-4 py-2.5 rounded-xl bg-gold hover:bg-[#d8a148] text-emeraldDeep text-sm font-semibold flex items-center gap-2 transition-all">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              Отметить приём
+            </button>
+            <button type="button" id="detailEditBtn" class="px-4 py-2.5 rounded-xl hero-gradient text-white text-sm font-semibold flex items-center gap-2">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+              Изменить
+            </button>
+          ` : `
+            <button type="button" id="closeDetailFootBtn" class="px-5 py-2.5 rounded-xl bg-sand text-ink text-sm font-semibold hover:bg-[#e5dac8]">Закрыть</button>
+          `}
+        </div>
+      `;
+
+      document.getElementById('detailModal').classList.remove('hidden');
+      document.getElementById('closeDetailModalBtn').addEventListener('click', closeDetailModal);
+      const foot = document.getElementById('closeDetailFootBtn');
+      if (foot) foot.addEventListener('click', closeDetailModal);
+      const editBtn = document.getElementById('detailEditBtn');
+      if (editBtn) editBtn.addEventListener('click', () => { closeDetailModal(); openMedModal(med.id); });
+      const logBtn = document.getElementById('logIntakeBtn');
+      if (logBtn) logBtn.addEventListener('click', () => {
+        if (exp.status === 'expired') {
+          showToast('Внимание: этот препарат просрочен!', 'error');
+        }
+        const now = new Date();
+        const timeLabel = now.toLocaleDateString('ru-RU', { day: '2-digit', month: 'short' }) + ' в ' +
+          now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        if (!Array.isArray(state.data.logs)) state.data.logs = [];
+        state.data.logs.unshift({ id: uid('log'), medId: med.id, medName: med.name, timeLabel, ts: now.toISOString() });
+        state.data.logs = state.data.logs.slice(0, 50);
+        saveData();
+        closeDetailModal();
+        renderCurrentView();
+        showToast(`Записан приём: ${med.name} (${timeLabel})`);
+      });
+
+      refreshIcons();
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    function changeQty(id, delta) {
+      if (!isAdmin()) return;
+      const med = state.data.medicines.find(m => m.id === id);
+      if (!med) return;
+      const next = Math.max(0, Number(med.quantity) + delta);
+      if (next === Number(med.quantity)) return;
+      med.quantity = next;
+      saveData();
+      renderCurrentView();
+      showToast(`${med.name}: осталось ${next} ${med.unit}`);
+    }
+
+    function renderSymptoms() {
+      const selectorGrid = document.getElementById('symptomSelectorGrid');
+      if (!state.data.categories.find(c => c.id === state.selectedSymptom) && state.data.categories.length > 0) {
+        state.selectedSymptom = state.data.categories[0].id;
+      }
+
+      selectorGrid.innerHTML = state.data.categories.map(cat => {
+        const active = state.selectedSymptom === cat.id;
+        const count = state.data.medicines.filter(m => (m.categories || []).includes(cat.id)).length;
+        return `
+          <button type="button" data-symptom="${escapeHtml(cat.id)}" class="card-smooth text-left p-4 rounded-2xl border transition-all ${
+            active ? 'hero-gradient text-white border-gold/50 shadow-lift' : 'bg-ivory/80 hover:bg-white text-ink border-[#E4DBCC]'
+          }">
+            <div class="text-2xl mb-2">${escapeHtml(cat.emoji || '💊')}</div>
+            <div class="font-semibold text-sm leading-snug">${escapeHtml(cat.name)}</div>
+            <div class="text-[11px] mt-1 ${active ? 'text-[#F2D08B]' : 'text-muted'}">В аптечке: ${count} шт.</div>
+          </button>
+        `;
+      }).join('');
+      selectorGrid.querySelectorAll('[data-symptom]').forEach(btn => {
+        btn.addEventListener('click', () => { state.selectedSymptom = btn.dataset.symptom; renderSymptoms(); });
+      });
+
+      const results = document.getElementById('symptomResults');
+      const activeCat = getCategoryById(state.selectedSymptom);
+      if (!activeCat) {
+        results.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-muted border border-[#E4DBCC]">Категорий пока нет.</div>`;
+        refreshIcons();
+        return;
+      }
+
+      const matching = state.data.medicines.filter(m => (m.categories || []).includes(activeCat.id));
+      const good = matching.filter(m => getExpiryInfo(m).status === 'valid' && Number(m.quantity) > 0);
+      const soon = matching.filter(m => getExpiryInfo(m).status === 'soon' && Number(m.quantity) > 0);
+      const bad = matching.filter(m => getExpiryInfo(m).status === 'expired' || Number(m.quantity) === 0);
+
+      let html = `
+        <div class="flex items-center justify-between flex-wrap gap-2 px-1">
+          <h3 class="font-serif text-xl sm:text-2xl font-bold text-emeraldDeep flex items-center gap-2">
+            <span>${escapeHtml(activeCat.emoji || '💊')}</span>
+            <span>Рекомендации: ${escapeHtml(activeCat.name)}</span>
+          </h3>
+          <span class="text-xs font-semibold text-muted bg-white px-3 py-1 rounded-full border border-[#E4DBCC]">Найдено: ${matching.length}</span>
+        </div>
+      `;
+
+      if (matching.length === 0) {
+        html += `
+          <div class="bg-white rounded-3xl border border-[#E4DBCC] p-8 text-center">
+            <p class="font-serif text-lg font-bold text-ink">Для «${escapeHtml(activeCat.name)}» пока ничего нет</p>
+            ${isAdmin() ? `<button type="button" id="addForSymptomBtn" class="mt-4 hero-gradient text-white text-sm font-semibold px-5 py-2.5 rounded-xl">Добавить препарат</button>` : ''}
+          </div>
+        `;
+      } else {
+        if (good.length > 0) {
+          html += `<div class="space-y-3"><div class="text-xs font-bold uppercase tracking-wider text-emeraldMid flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Можно использовать (годные и в наличии)</div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${good.map((m, i) => renderMedCard(m, i)).join('')}</div></div>`;
+        }
+        if (soon.length > 0) {
+          html += `<div class="space-y-3 pt-2"><div class="text-xs font-bold uppercase tracking-wider text-amberWarn flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4"></i> Скоро истекает срок годности</div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${soon.map((m, i) => renderMedCard(m, i)).join('')}</div></div>`;
+        }
+        if (bad.length > 0) {
+          html += `<div class="space-y-3 pt-2"><div class="text-xs font-bold uppercase tracking-wider text-burgundy flex items-center gap-1.5"><i data-lucide="alert-octagon" class="w-4 h-4"></i> Не использовать (просрочено или закончилось)</div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${bad.map((m, i) => renderMedCard(m, i)).join('')}</div></div>`;
+        }
+      }
+
+      results.innerHTML = html;
+      attachMedCardListeners(results);
+      const addBtn = document.getElementById('addForSymptomBtn');
+      if (addBtn) addBtn.addEventListener('click', () => openMedModal(null, activeCat.id));
+      refreshIcons();
+    }
+
+    function renderContainers() {
+      const grid = document.getElementById('containersGrid');
+      if (state.data.containers.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-8 text-center text-muted border border-[#E4DBCC]">Контейнеров пока нет.</div>`;
+        refreshIcons();
+        return;
+      }
+
+      grid.innerHTML = state.data.containers.map(cont => {
+        const meds = state.data.medicines.filter(m => m.containerId === cont.id);
+        const expiredCount = meds.filter(m => getExpiryInfo(m).status === 'expired').length;
+        return `
+          <div class="bg-white rounded-3xl border border-[#E4DBCC] shadow-card overflow-hidden flex flex-col">
+            <div class="p-5 hero-gradient text-white">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-serif text-xl font-bold">${escapeHtml(cont.name)}</h3>
+                  <p class="text-xs text-white/75 mt-1">${escapeHtml(cont.location || 'Место не указано')}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-xl bg-white/15 text-[#F2D08B] text-xs font-bold">${meds.length} шт.</span>
+              </div>
+              ${expiredCount > 0 ? `<div class="mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold bg-burgundy/80 px-2.5 py-1 rounded-lg"><i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> Просрочено: ${expiredCount}</div>` : ''}
+            </div>
+
+            <div class="p-4 flex-1 space-y-2.5">
+              ${meds.length === 0
+                ? `<div class="text-center py-8 text-sm text-muted">Контейнер пока пуст</div>`
+                : meds.map(m => {
+                    const exp = getExpiryInfo(m);
+                    return `
+                      <button type="button" data-detail="${escapeHtml(m.id)}" class="w-full text-left flex items-center justify-between gap-3 p-3 rounded-2xl bg-ivory/80 border border-[#ECE3D4] hover:border-gold/50 transition-colors">
+                        <div class="min-w-0">
+                          <div class="font-semibold text-sm text-emeraldDeep truncate">${escapeHtml(m.name)}</div>
+                          <div class="text-[11px] text-muted mt-0.5">${escapeHtml(m.quantity)} ${escapeHtml(m.unit)} • до ${escapeHtml(exp.formatted || m.expiry)}</div>
+                        </div>
+                        <span class="shrink-0 w-2.5 h-2.5 rounded-full ${exp.barClass}" title="${escapeHtml(exp.label)}"></span>
+                      </button>
+                    `;
+                  }).join('')
+              }
+            </div>
+
+            <div class="px-4 pb-4 pt-1">
+              <button type="button" data-filter-cont="${escapeHtml(cont.id)}" class="w-full py-2.5 rounded-xl bg-sand hover:bg-emeraldSoft text-emeraldDeep text-xs font-semibold transition-colors">
+                Открыть в общем списке
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-detail]').forEach(btn => btn.addEventListener('click', () => openDetailModal(btn.dataset.detail)));
+      grid.querySelectorAll('[data-filter-cont]').forEach(btn => {
+        btn.addEventListener('click', () => { state.containerFilter = btn.dataset.filterCont; switchView('home'); });
+      });
+      refreshIcons();
+    }
+
+    function renderShopping() {
+      const items = getShoppingItems();
+      const body = document.getElementById('shoppingListBody');
+
+      if (items.length === 0) {
+        body.innerHTML = `
+          <div class="bg-white rounded-3xl border border-[#E4DBCC] p-10 text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-emeraldSoft text-emeraldMid flex items-center justify-center mb-3">
+              <i data-lucide="check-check" class="w-7 h-7"></i>
+            </div>
+            <h3 class="font-serif text-xl font-bold text-emeraldDeep">Всё в порядке!</h3>
+            <p class="text-sm text-muted mt-1.5">Просроченных или заканчивающихся лекарств нет.</p>
+          </div>
+        `;
+        refreshIcons();
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${items.map(({ med, reasons }) => `
+            <div class="bg-white rounded-2xl border border-[#E4DBCC] p-4 shadow-card flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <button type="button" data-detail="${escapeHtml(med.id)}" class="font-serif text-lg font-bold text-emeraldDeep hover:text-gold transition-colors text-left">${escapeHtml(med.name)}</button>
+                <div class="text-xs text-muted mt-0.5">${escapeHtml(med.substance || med.purpose)}</div>
+                <div class="mt-2.5 flex flex-wrap gap-1.5">
+                  ${reasons.map(r => `<span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold ${r.cls}">${escapeHtml(r.text)}</span>`).join('')}
+                </div>
+              </div>
+              ${isAdmin() ? `
+                <button type="button" data-shop-edit="${escapeHtml(med.id)}" class="shrink-0 px-3 py-2 rounded-xl bg-emeraldSoft hover:bg-emeraldDeep hover:text-white text-emeraldDeep text-xs font-semibold transition-colors">
+                  Обновить
+                </button>
+              ` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      body.querySelectorAll('[data-detail]').forEach(b => b.addEventListener('click', () => openDetailModal(b.dataset.detail)));
+      body.querySelectorAll('[data-shop-edit]').forEach(b => b.addEventListener('click', () => openMedModal(b.dataset.shopEdit)));
+      refreshIcons();
+    }
+
+    function renderAdmin() {
+      if (!isAdmin()) return;
+
+      document.querySelectorAll('.admin-tab').forEach(btn => {
+        const active = btn.dataset.adminTab === state.adminTab;
+        btn.className = active
+          ? 'admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 shrink-0 hero-gradient text-white shadow-card'
+          : 'admin-tab px-4 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-2 shrink-0 bg-white border border-[#E4DBCC] text-muted hover:text-emeraldDeep';
+      });
+
+      const q = (document.getElementById('adminSearchInput').value || '').trim().toLowerCase();
+      const meds = state.data.medicines.filter(m => !q || matchesSearch(m, q));
+      const tbody = document.getElementById('adminMedTableBody');
+      if (meds.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-muted text-sm">Препаратов не найдено</td></tr>`;
+      } else {
+        tbody.innerHTML = meds.map(m => {
+          const exp = getExpiryInfo(m);
+          const cont = getContainerById(m.containerId);
+          const cats = (m.categories || []).map(id => getCategoryById(id)).filter(Boolean);
+          return `
+            <tr class="hover:bg-ivory/60 transition-colors">
+              <td class="py-3.5 px-4">
+                <div class="font-semibold text-emeraldDeep">${escapeHtml(m.name)}</div>
+                <div class="text-xs text-muted">${escapeHtml(m.substance || '')}</div>
+              </td>
+              <td class="py-3.5 px-4 max-w-xs">
+                <div class="flex flex-wrap gap-1">
+                  ${cats.map(c => `<span class="px-2 py-0.5 rounded-md bg-sand/70 text-[11px] font-medium">${escapeHtml(c.emoji || '')} ${escapeHtml(c.name)}</span>`).join('')}
+                </div>
+              </td>
+              <td class="py-3.5 px-4 text-xs font-medium text-ink whitespace-nowrap">${escapeHtml(cont.name)}</td>
+              <td class="py-3.5 px-4 whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5 bg-sand/60 rounded-lg p-0.5 border border-[#E4DBCC]">
+                  <button type="button" data-admin-dec="${escapeHtml(m.id)}" class="w-6 h-6 rounded bg-white text-emeraldDeep font-bold text-xs">−</button>
+                  <span class="px-1.5 text-xs font-bold">${escapeHtml(m.quantity)} ${escapeHtml(m.unit)}</span>
+                  <button type="button" data-admin-inc="${escapeHtml(m.id)}" class="w-6 h-6 rounded bg-white text-emeraldDeep font-bold text-xs">+</button>
+                </div>
+              </td>
+              <td class="py-3.5 px-4 whitespace-nowrap">
+                <span class="inline-flex px-2.5 py-1 rounded-lg text-[11px] font-semibold ${exp.badgeClass}">${escapeHtml(exp.formatted || m.expiry)}</span>
+              </td>
+              <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                <button type="button" data-admin-edit="${escapeHtml(m.id)}" class="p-2 rounded-lg hover:bg-emeraldSoft text-muted hover:text-emeraldDeep transition-colors" title="Редактировать">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-admin-del="${escapeHtml(m.id)}" class="p-2 rounded-lg hover:bg-burgundyLight text-muted hover:text-burgundy transition-colors" title="Удалить">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+      tbody.querySelectorAll('[data-admin-dec]').forEach(b => b.addEventListener('click', () => changeQty(b.dataset.adminDec, -1)));
+      tbody.querySelectorAll('[data-admin-inc]').forEach(b => b.addEventListener('click', () => changeQty(b.dataset.adminInc, 1)));
+      tbody.querySelectorAll('[data-admin-edit]').forEach(b => b.addEventListener('click', () => openMedModal(b.dataset.adminEdit)));
+      tbody.querySelectorAll('[data-admin-del]').forEach(b => b.addEventListener('click', () => askDeleteMedicine(b.dataset.adminDel)));
+
+      // Categories
+      const catGrid = document.getElementById('adminCategoriesGrid');
+      catGrid.innerHTML = state.data.categories.map(c => {
+        const count = state.data.medicines.filter(m => (m.categories || []).includes(c.id)).length;
+        return `
+          <div class="bg-white rounded-2xl border border-[#E4DBCC] p-4 shadow-card flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-ivory border border-[#E4DBCC] flex items-center justify-center text-2xl shrink-0">${escapeHtml(c.emoji || '💊')}</div>
+              <div class="min-w-0">
+                <div class="font-semibold text-sm text-emeraldDeep truncate">${escapeHtml(c.name)}</div>
+                <div class="text-[11px] text-muted mt-0.5">Препаратов: ${count}</div>
+                ${c.keywords ? `<div class="text-[11px] text-muted/80 mt-1 truncate">Поиск: ${escapeHtml(c.keywords)}</div>` : ''}
+              </div>
+            </div>
+            <button type="button" data-del-cat="${escapeHtml(c.id)}" class="p-2 rounded-lg hover:bg-burgundyLight text-muted hover:text-burgundy transition-colors shrink-0">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+      catGrid.querySelectorAll('[data-del-cat]').forEach(btn => btn.addEventListener('click', () => askDeleteCategory(btn.dataset.delCat)));
+
+      // Containers
+      const contGrid = document.getElementById('adminContainersGrid');
+      contGrid.innerHTML = state.data.containers.map(c => {
+        const count = state.data.medicines.filter(m => m.containerId === c.id).length;
+        return `
+          <div class="bg-white rounded-2xl border border-[#E4DBCC] p-4 shadow-card flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="font-semibold text-sm text-emeraldDeep flex items-center gap-2">
+                <i data-lucide="box" class="w-4 h-4 text-gold shrink-0"></i>
+                <span class="truncate">${escapeHtml(c.name)}</span>
+              </div>
+              <div class="text-xs text-muted mt-1">${escapeHtml(c.location || 'Описание не указано')}</div>
+              <div class="text-[11px] text-emeraldMid font-semibold mt-2">Хранится лекарств: ${count}</div>
+            </div>
+            <button type="button" data-del-cont="${escapeHtml(c.id)}" class="p-2 rounded-lg hover:bg-burgundyLight text-muted hover:text-burgundy transition-colors shrink-0">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+      contGrid.querySelectorAll('[data-del-cont]').forEach(btn => btn.addEventListener('click', () => askDeleteContainer(btn.dataset.delCont)));
+
+      // Logs
+      const logsList = document.getElementById('adminLogsList');
+      const logs = state.data.logs || [];
+      if (logs.length === 0) {
+        logsList.innerHTML = `<div class="text-center py-8 text-sm text-muted">Записей о приёме пока нет. Откройте любую карточку лекарства и нажмите «Отметить приём».</div>`;
+      } else {
+        logsList.innerHTML = logs.map(l => `
+          <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-ivory border border-[#E4DBCC]">
+            <div class="flex items-center gap-2.5 text-sm">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emeraldMid shrink-0"></i>
+              <span class="font-semibold text-emeraldDeep">${escapeHtml(l.medName)}</span>
+            </div>
+            <span class="text-xs font-medium text-muted">${escapeHtml(l.timeLabel)}</span>
+          </div>
+        `).join('');
+      }
+
+      refreshIcons();
+    }
+
+    function renderCurrentView() {
+      if (state.view === 'home') renderHome();
+      else if (state.view === 'symptoms') renderSymptoms();
+      else if (state.view === 'containers') renderContainers();
+      else if (state.view === 'shopping') renderShopping();
+      else if (state.view === 'admin') renderAdmin();
+    }
+
+    function resetFilters() {
+      state.search = '';
+      state.statusFilter = 'all';
+      state.categoryFilter = 'all';
+      state.containerFilter = 'all';
+      document.getElementById('searchInput').value = '';
+      renderHome();
+    }
+
+    function openMedModal(id = null, preselectCategory = null) {
+      if (!isAdmin()) {
+        showAuthOverlay(true);
+        return;
+      }
+      const modal = document.getElementById('medModal');
+      const med = id ? state.data.medicines.find(m => m.id === id) : null;
+
+      document.getElementById('medModalTitle').textContent = med ? 'Изменить лекарство' : 'Добавить лекарство';
+      document.getElementById('medIdInput').value = med ? med.id : '';
+      document.getElementById('medNameInput').value = med ? med.name : '';
+      document.getElementById('medSubstanceInput').value = med ? (med.substance || '') : '';
+      document.getElementById('medQtyInput').value = med ? med.quantity : 1;
+      document.getElementById('medUnitInput').value = med ? (med.unit || 'уп.') : 'уп.';
+      document.getElementById('medExpiryInput').value = med ? med.expiry : '';
+      document.getElementById('medLowStockInput').value = med ? (med.lowStock ?? 1) : 1;
+      document.getElementById('medPurposeInput').value = med ? med.purpose : '';
+      document.getElementById('medNotesInput').value = med ? (med.notes || '') : '';
+
+      const opened = Boolean(med && med.opened);
+      document.getElementById('medOpenedToggle').checked = opened;
+      document.getElementById('openedFields').classList.toggle('hidden', !opened);
+      document.getElementById('medOpenedDateInput').value = med?.openedDate || '';
+      document.getElementById('medOpenedDaysInput').value = med?.openedDays || '';
+
+      const contSelect = document.getElementById('medContainerInput');
+      contSelect.innerHTML = state.data.containers
+        .map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}${c.location ? ' — ' + escapeHtml(c.location) : ''}</option>`)
+        .join('');
+      contSelect.value = med ? med.containerId : (state.data.containers[0]?.id || '');
+
+      const selectedCats = new Set(med ? (med.categories || []) : (preselectCategory ? [preselectCategory] : []));
+      document.getElementById('medCategoryCheckboxes').innerHTML = state.data.categories.map(c => `
+        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#DFD5C5] bg-ivory hover:bg-sand transition-colors text-xs font-medium select-none">
+          <input type="checkbox" value="${escapeHtml(c.id)}" ${selectedCats.has(c.id) ? 'checked' : ''} class="accent-emeraldDeep w-3.5 h-3.5" />
+          <span>${escapeHtml(c.emoji || '💊')} ${escapeHtml(c.name)}</span>
+        </label>
+      `).join('');
+
+      modal.classList.remove('hidden');
+      refreshIcons();
+      setTimeout(() => document.getElementById('medNameInput').focus(), 80);
+    }
+
+    function closeMedModal() {
+      document.getElementById('medModal').classList.add('hidden');
+    }
+
+    function openConfirm(title, text, onConfirm) {
+      state.pendingDelete = onConfirm;
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmText').textContent = text;
+      document.getElementById('confirmModal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeConfirm() {
+      state.pendingDelete = null;
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    function askDeleteMedicine(id) {
+      const med = state.data.medicines.find(m => m.id === id);
+      if (!med) return;
+      openConfirm(`Удалить «${med.name}»?`, 'Лекарство будет полностью удалено из вашей аптечки.', () => {
+        state.data.medicines = state.data.medicines.filter(m => m.id !== id);
+        saveData();
+        renderCurrentView();
+        showToast(`Удалено: ${med.name}`, 'warn');
+      });
+    }
+
+    function askDeleteCategory(id) {
+      const cat = getCategoryById(id);
+      if (!cat) return;
+      openConfirm(`Удалить категорию «${cat.name}»?`, 'Категория уберётся из фильтров и карточек (лекарства останутся).', () => {
+        state.data.categories = state.data.categories.filter(c => c.id !== id);
+        state.data.medicines.forEach(m => { m.categories = (m.categories || []).filter(cid => cid !== id); });
+        if (state.categoryFilter === id) state.categoryFilter = 'all';
+        saveData();
+        renderCurrentView();
+        showToast('Категория удалена', 'warn');
+      });
+    }
+
+    function askDeleteContainer(id) {
+      if (state.data.containers.length <= 1) {
+        showToast('Нужно оставить хотя бы один контейнер', 'error');
+        return;
+      }
+      const cont = getContainerById(id);
+      const fallback = state.data.containers.find(c => c.id !== id);
+      openConfirm(`Удалить «${cont.name}»?`, `Все лекарства из него будут перенесены в «${fallback.name}».`, () => {
+        state.data.medicines.forEach(m => { if (m.containerId === id) m.containerId = fallback.id; });
+        state.data.containers = state.data.containers.filter(c => c.id !== id);
+        if (state.containerFilter === id) state.containerFilter = 'all';
+        saveData();
+        renderCurrentView();
+        showToast('Контейнер удалён, лекарства перенесены', 'warn');
+      });
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+      }
+      return Promise.resolve(legacyCopy(text));
+    }
+
+    function legacyCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+      ta.remove();
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function initEvents() {
+      // Auth events
+      document.getElementById('guestLoginBtn').addEventListener('click', () => {
+        enterApp('guest');
+        showToast('Вы вошли как гость (только просмотр)');
+      });
+
+      document.getElementById('togglePassBtn').addEventListener('click', () => {
+        const inp = document.getElementById('loginPassword');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+
+      document.getElementById('adminLoginForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const u = document.getElementById('loginUsername').value.trim();
+        const p = document.getElementById('loginPassword').value;
+        const errEl = document.getElementById('authErrorMsg');
+        const card = document.getElementById('authCard');
+
+        if (u === ADMIN_CREDS.login && p === ADMIN_CREDS.pass) {
+          errEl.classList.add('hidden');
+          enterApp('admin');
+          showToast('Добро пожаловать, администратор!');
+        } else {
+          errEl.classList.remove('hidden');
+          card.classList.remove('shake');
+          void card.offsetWidth;
+          card.classList.add('shake');
+        }
+      });
+
+      document.getElementById('switchRoleBtn').addEventListener('click', () => {
+        saveRole(null);
+        showAuthOverlay(!isAdmin());
+      });
+
+      // Nav
+      document.getElementById('brandBtn').addEventListener('click', () => switchView('home'));
+      document.getElementById('heroSymptomBtn').addEventListener('click', () => switchView('symptoms'));
+      document.getElementById('heroShopBtn').addEventListener('click', () => switchView('shopping'));
+      document.getElementById('quickAddBtn').addEventListener('click', () => openMedModal(null));
+      document.getElementById('adminAddMedBtn').addEventListener('click', () => openMedModal(null));
+      document.getElementById('addContainerFromViewBtn').addEventListener('click', () => {
+        switchView('admin');
+        switchAdminTab('containers');
+        setTimeout(() => document.getElementById('contNameInput').focus(), 100);
+      });
+
+      document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+      document.querySelectorAll('.admin-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchAdminTab(btn.dataset.adminTab));
+      });
+
+      // Filters
+      document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; renderHome(); });
+      document.getElementById('clearSearchBtn').addEventListener('click', () => {
+        state.search = '';
+        document.getElementById('searchInput').value = '';
+        renderHome();
+      });
+      document.getElementById('containerFilter').addEventListener('change', e => { state.containerFilter = e.target.value; renderHome(); });
+      document.getElementById('sortSelect').addEventListener('change', e => { state.sortBy = e.target.value; renderHome(); });
+      document.getElementById('resetFiltersBtn').addEventListener('click', resetFilters);
+      document.getElementById('adminSearchInput').addEventListener('input', () => renderAdmin());
+
+      // Copy shopping list
+      document.getElementById('copyShoppingListBtn').addEventListener('click', () => {
+        const items = getShoppingItems();
+        if (items.length === 0) {
+          showToast('Список покупок пуст', 'warn');
+          return;
+        }
+        const text = 'Список в аптеку:\n' + items.map((it, idx) =>
+          `${idx + 1}. ${it.med.name} — ${it.reasons.map(r => r.text).join(', ')}`
+        ).join('\n');
+        copyTextFallback(text).then(() => showToast('Список скопирован — можно вставить в чат!'));
+      });
+
+      // Opened toggle inside modal
+      document.getElementById('medOpenedToggle').addEventListener('change', e => {
+        document.getElementById('openedFields').classList.toggle('hidden', !e.target.checked);
+      });
+
+      // Modals
+      document.getElementById('closeMedModalBtn').addEventListener('click', closeMedModal);
+      document.getElementById('cancelMedModalBtn').addEventListener('click', closeMedModal);
+      document.getElementById('medModal').addEventListener('click', e => { if (e.target.id === 'medModal') closeMedModal(); });
+      document.getElementById('detailModal').addEventListener('click', e => { if (e.target.id === 'detailModal') closeDetailModal(); });
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+      document.getElementById('confirmModal').addEventListener('click', e => { if (e.target.id === 'confirmModal') closeConfirm(); });
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        const fn = state.pendingDelete;
+        closeConfirm();
+        if (typeof fn === 'function') fn();
+      });
+
+      // Save medicine
+      document.getElementById('medForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!isAdmin()) return;
+        const id = document.getElementById('medIdInput').value;
+        const checkedCats = Array.from(document.querySelectorAll('#medCategoryCheckboxes input[type="checkbox"]:checked')).map(i => i.value);
+        const opened = document.getElementById('medOpenedToggle').checked;
+        const payload = {
+          id: id || uid('m'),
+          name: document.getElementById('medNameInput').value.trim(),
+          substance: document.getElementById('medSubstanceInput').value.trim(),
+          quantity: Math.max(0, Number(document.getElementById('medQtyInput').value) || 0),
+          unit: document.getElementById('medUnitInput').value,
+          expiry: document.getElementById('medExpiryInput').value,
+          containerId: document.getElementById('medContainerInput').value,
+          lowStock: Math.max(0, Number(document.getElementById('medLowStockInput').value) || 0),
+          opened,
+          openedDate: opened ? document.getElementById('medOpenedDateInput').value : '',
+          openedDays: opened ? Number(document.getElementById('medOpenedDaysInput').value) || 0 : 0,
+          categories: checkedCats,
+          purpose: document.getElementById('medPurposeInput').value.trim(),
+          notes: document.getElementById('medNotesInput').value.trim(),
+          addedAt: new Date().toISOString().slice(0, 10),
+        };
+
+        if (!payload.name || !payload.expiry || !payload.purpose) {
+          showToast('Заполните обязательные поля', 'error');
+          return;
+        }
+        if (id) {
+          const idx = state.data.medicines.findIndex(m => m.id === id);
+          if (idx >= 0) {
+            payload.addedAt = state.data.medicines[idx].addedAt || payload.addedAt;
+            state.data.medicines[idx] = payload;
+          }
+          showToast(`Обновлено: ${payload.name}`);
+        } else {
+          state.data.medicines.unshift(payload);
+          showToast(`Добавлено: ${payload.name}`);
+        }
+        saveData();
+        closeMedModal();
+        renderCurrentView();
+      });
+
+      // Add Category
+      document.getElementById('addCategoryForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!isAdmin()) return;
+        const emoji = document.getElementById('catEmojiInput').value.trim() || '💊';
+        const name = document.getElementById('catNameInput').value.trim();
+        const keywords = document.getElementById('catKeywordsInput').value.trim();
+        if (!name) return;
+        state.data.categories.push({ id: uid('cat'), name, emoji, keywords });
+        saveData();
+        document.getElementById('catNameInput').value = '';
+        document.getElementById('catKeywordsInput').value = '';
+        renderAdmin();
+        showToast(`Категория «${name}» добавлена`);
+      });
+
+      // Add Container
+      document.getElementById('addContainerForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!isAdmin()) return;
+        const name = document.getElementById('contNameInput').value.trim();
+        const location = document.getElementById('contLocationInput').value.trim();
+        if (!name) return;
+        state.data.containers.push({ id: uid('c'), name, location });
+        saveData();
+        document.getElementById('contNameInput').value = '';
+        document.getElementById('contLocationInput').value = '';
+        renderAdmin();
+        showToast(`Контейнер «${name}» добавлен`);
+      });
+
+      // Clear logs
+      document.getElementById('clearLogsBtn').addEventListener('click', () => {
+        openConfirm('Очистить журнал приёма?', 'Все записи о прошлых приёмах лекарств будут удалены.', () => {
+          state.data.logs = [];
+          saveData();
+          renderCurrentView();
+          showToast('Журнал очищен', 'warn');
+        });
+      });
+
+      // Export JSON
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `aptechka-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Резервная копия сохранена');
+      });
+
+      // Import JSON
+      document.getElementById('importJsonInput').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || !Array.isArray(parsed.medicines) || !Array.isArray(parsed.categories) || !Array.isArray(parsed.containers)) {
+              throw new Error('bad format');
+            }
+            if (!Array.isArray(parsed.logs)) parsed.logs = [];
+            state.data = parsed;
+            saveData();
+            renderCurrentView();
+            showToast('Аптечка успешно восстановлена из копии');
+          } catch (err) {
+            showToast('Неверный формат файла резервной копии', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Reset demo
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        openConfirm('Сбросить к демо-данным?', 'Все ваши изменения заменятся стартовым набором примеров.', () => {
+          state.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+          saveData();
+          resetFilters();
+          renderCurrentView();
+          showToast('Загружены демонстрационные данные', 'warn');
+        });
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeMedModal();
+          closeDetailModal();
+          closeConfirm();
+        }
+      });
+    }
+
+    initEvents();
+    const savedRole = loadRole();
+    if (savedRole) {
+      enterApp(savedRole);
+    } else {
+      showAuthOverlay(false);
+    }
+  </script>
+</body>
+</html>
