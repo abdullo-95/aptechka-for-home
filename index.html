@@ -877,7 +877,18 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-ink mb-2">Категории и симптомы</label>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <label class="text-xs font-semibold text-ink">Категории и симптомы</label>
+            <button id="toggleInlineCatBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emeraldSoft hover:opacity-85 text-xs font-semibold transition-all">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Добавить</span>
+            </button>
+          </div>
+          <div id="inlineCatForm" class="hidden mb-2.5 p-2.5 rounded-2xl bg-ivory border border-[#DFD5C5] flex items-center gap-2">
+            <input id="inlineCatEmoji" type="text" maxlength="4" value="💊" title="Иконка" class="w-11 px-2 py-2 rounded-xl bg-white border border-[#DFD5C5] text-center text-base focus:outline-none shrink-0" />
+            <input id="inlineCatName" type="text" placeholder="Новая категория или симптом..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-[#DFD5C5] text-xs sm:text-sm focus:outline-none" />
+            <button id="inlineCatSaveBtn" type="button" class="px-3.5 py-2 rounded-xl hero-gradient text-white text-xs font-semibold hover:brightness-110 transition-all shrink-0">OK</button>
+          </div>
           <div id="medCategoryCheckboxes" class="flex flex-wrap gap-2"></div>
         </div>
 
@@ -943,7 +954,7 @@
         { id: 'throat', name: 'Боль в горле', emoji: '🧣', keywords: 'горло болит першение глотать ангина спрей леденцы' },
         { id: 'fever', name: 'Температура', emoji: '🌡️', keywords: 'жар температура лихорадка озноб простуда грипп' },
         { id: 'nose', name: 'Насморк', emoji: '🌬️', keywords: 'нос заложен сопли насморк капли спрей пазухи' },
-        { id: 'stomach', name: 'Живот и пищеварение', emoji: '🫃', keywords: 'живот желудок тошнота изжога отравление диарея спазм кишечник' },
+        { id: 'stomach', name: 'Живот и пищеварение', emoji: '🍵', keywords: 'живот желудок тошнота изжога отравление диарея спазм кишечник' },
         { id: 'allergy', name: 'Аллергия', emoji: '🌿', keywords: 'аллергия зуд сыпь чихание отек антигистаминное' },
         { id: 'cough', name: 'Кашель', emoji: '💨', keywords: 'кашель мокрота бронхи сироп простуда' },
         { id: 'wounds', name: 'Порезы и ожоги', emoji: '🩹', keywords: 'рана порез ожог царапина ушиб антисептик пластырь бинт' },
@@ -1008,6 +1019,7 @@
           if (parsed && Array.isArray(parsed.medicines) && Array.isArray(parsed.categories) && Array.isArray(parsed.containers)) {
             if (!Array.isArray(parsed.logs)) parsed.logs = [];
             if (!Array.isArray(parsed.boughtIds)) parsed.boughtIds = [];
+            parsed.categories.forEach(c => { if (c.emoji === '🫃') c.emoji = '🍵'; });
             return parsed;
           }
         }
@@ -1810,17 +1822,57 @@
       contSelect.innerHTML = state.data.containers.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}${c.location ? ' — ' + escapeHtml(c.location) : ''}</option>`).join('');
       contSelect.value = med ? med.containerId : (state.data.containers[0]?.id || '');
 
+      document.getElementById('inlineCatForm').classList.add('hidden');
+      document.getElementById('inlineCatName').value = '';
       const selectedCats = new Set(med ? (med.categories || []) : (preselectCategory ? [preselectCategory] : []));
-      document.getElementById('medCategoryCheckboxes').innerHTML = state.data.categories.map(c => `
-        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#DFD5C5] bg-ivory text-xs font-medium select-none">
-          <input type="checkbox" value="${escapeHtml(c.id)}" ${selectedCats.has(c.id) ? 'checked' : ''} class="accent-amber-600 w-3.5 h-3.5" />
-          <span>${escapeHtml(c.emoji || '💊')} ${escapeHtml(c.name)}</span>
-        </label>
-      `).join('');
+      renderMedCategoryCheckboxes(selectedCats);
 
       document.getElementById('medModal').classList.remove('hidden');
       refreshIcons();
       setTimeout(() => document.getElementById('medNameInput').focus(), 80);
+    }
+
+    function renderMedCategoryCheckboxes(selectedCats) {
+      const box = document.getElementById('medCategoryCheckboxes');
+      box.innerHTML = state.data.categories.map(c => `
+        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#DFD5C5] bg-ivory text-xs font-medium select-none">
+          <input type="checkbox" value="${escapeHtml(c.id)}" ${selectedCats.has(c.id) ? 'checked' : ''} class="accent-amber-600 w-3.5 h-3.5" />
+          <span>${escapeHtml(c.emoji || '💊')} ${escapeHtml(c.name)}</span>
+        </label>
+      `).join('') + `
+        <button type="button" id="inlineCatChipBtn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-dashed border-[#DFD5C5] hover:border-gold bg-transparent text-xs font-semibold text-gold transition-colors">
+          + Новая
+        </button>
+      `;
+      const chipBtn = document.getElementById('inlineCatChipBtn');
+      if (chipBtn) {
+        chipBtn.addEventListener('click', () => {
+          document.getElementById('inlineCatForm').classList.remove('hidden');
+          document.getElementById('inlineCatName').focus();
+        });
+      }
+    }
+
+    function addInlineCategory() {
+      const nameInput = document.getElementById('inlineCatName');
+      const emojiInput = document.getElementById('inlineCatEmoji');
+      const name = nameInput.value.trim();
+      const emoji = emojiInput.value.trim() || '💊';
+      if (!name) {
+        nameInput.focus();
+        showToast('Введите название категории', 'warn');
+        return;
+      }
+      const checked = new Set(Array.from(document.querySelectorAll('#medCategoryCheckboxes input[type="checkbox"]:checked')).map(i => i.value));
+      const newCat = { id: uid('cat'), name, emoji, keywords: name.toLowerCase() };
+      state.data.categories.push(newCat);
+      checked.add(newCat.id);
+      saveData();
+      renderMedCategoryCheckboxes(checked);
+      nameInput.value = '';
+      emojiInput.value = '💊';
+      document.getElementById('inlineCatForm').classList.add('hidden');
+      showToast(`Категория «${name}» добавлена и выбрана`);
     }
 
     function closeMedModal() { document.getElementById('medModal').classList.add('hidden'); }
@@ -1937,6 +1989,16 @@
         copyTextFallback(text).then(() => showToast('Список скопирован — можно вставить в чат!'));
       });
       document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+      document.getElementById('toggleInlineCatBtn').addEventListener('click', () => {
+        const form = document.getElementById('inlineCatForm');
+        form.classList.toggle('hidden');
+        if (!form.classList.contains('hidden')) document.getElementById('inlineCatName').focus();
+      });
+      document.getElementById('inlineCatSaveBtn').addEventListener('click', addInlineCategory);
+      document.getElementById('inlineCatName').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); addInlineCategory(); }
+      });
 
       document.getElementById('medOpenedToggle').addEventListener('change', e => {
         document.getElementById('openedFields').classList.toggle('hidden', !e.target.checked);
