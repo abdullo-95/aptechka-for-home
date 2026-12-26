@@ -390,24 +390,24 @@
 
         <!-- Desktop Tabs -->
         <nav class="hidden lg:flex items-center gap-1 bg-sand/80 p-1 rounded-2xl border border-[#E4DBCC]" aria-label="Основная навигация">
-          <button data-view="home" type="button" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-1.5">
+          <button data-view="home" type="button" class="nav-tab px-3 py-1.5 rounded-xl text-[13px] font-medium whitespace-nowrap transition-all flex items-center gap-1.5">
             <i data-lucide="layout-grid" class="w-4 h-4"></i>
             <span>Аптечка</span>
           </button>
-          <button data-view="symptoms" type="button" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-1.5">
+          <button data-view="symptoms" type="button" class="nav-tab px-3 py-1.5 rounded-xl text-[13px] font-medium whitespace-nowrap transition-all flex items-center gap-1.5">
             <i data-lucide="stethoscope" class="w-4 h-4"></i>
             <span>Что болит?</span>
           </button>
-          <button data-view="containers" type="button" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-1.5">
+          <button data-view="containers" type="button" class="nav-tab px-3 py-1.5 rounded-xl text-[13px] font-medium whitespace-nowrap transition-all flex items-center gap-1.5">
             <i data-lucide="boxes" class="w-4 h-4"></i>
             <span>Контейнеры</span>
           </button>
-          <button data-view="shopping" type="button" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-1.5 relative">
+          <button data-view="shopping" type="button" class="nav-tab px-3 py-1.5 rounded-xl text-[13px] font-medium whitespace-nowrap transition-all flex items-center gap-1.5 relative">
             <i data-lucide="shopping-bag" class="w-4 h-4"></i>
             <span>Докупить</span>
             <span id="navShopBadge" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold leading-none">0</span>
           </button>
-          <button data-view="admin" type="button" id="desktopAdminNavBtn" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-1.5">
+          <button data-view="admin" type="button" id="desktopAdminNavBtn" class="nav-tab px-3 py-1.5 rounded-xl text-[13px] font-medium whitespace-nowrap transition-all flex items-center gap-1.5">
             <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
             <span>Админ</span>
           </button>
@@ -444,6 +444,10 @@
             </div>
           </div>
 
+          <span id="syncIndicator" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-ivory border border-[#E4DBCC] text-muted whitespace-nowrap" title="Статус синхронизации">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="syncLabel">Локально</span>
+          </span>
           <span id="roleBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border"></span>
 
           <button id="quickAddBtn" type="button" class="hidden hero-gradient text-white hover:brightness-110 active:scale-[0.98] transition-all px-3.5 py-2 rounded-xl text-sm font-semibold items-center gap-1.5 shadow-card">
@@ -686,6 +690,10 @@
             <i data-lucide="history" class="w-4 h-4"></i>
             Журнал приёма
           </button>
+          <button data-admin-tab="cloud" type="button" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 shrink-0">
+            <i data-lucide="cloud" class="w-4 h-4"></i>
+            Облако (Синхронизация)
+          </button>
         </div>
 
         <div id="admin-tab-medicines" class="bg-white/95 rounded-3xl border border-[#E4DBCC] shadow-card overflow-hidden">
@@ -753,6 +761,52 @@
             <button id="clearLogsBtn" type="button" class="px-3.5 py-2 rounded-xl badge-bad text-xs font-semibold hover:brightness-95 transition-all">Очистить журнал</button>
           </div>
           <div id="adminLogsList" class="space-y-2.5"></div>
+        </div>
+
+        <div id="admin-tab-cloud" class="hidden bg-white/95 rounded-3xl border border-[#E4DBCC] p-5 sm:p-6 shadow-card space-y-5">
+          <div>
+            <h3 class="font-serif text-xl font-bold text-emeraldDeep flex items-center gap-2">
+              <i data-lucide="cloud" class="w-5 h-5 text-gold"></i>
+              Облачная синхронизация между всеми устройствами
+            </h3>
+            <p class="text-xs sm:text-sm text-muted mt-1 leading-relaxed">
+              Подключите бесплатную базу <strong>Firebase Realtime Database</strong> — тогда любые добавления, изменения и удаления админа будут автоматически появляться на всех телефонах и у всех гостей за пару секунд.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-ivory border border-[#E4DBCC] space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-semibold text-ink">Статус подключения</span>
+              <span id="cloudStatusBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold badge-warn">Локальный режим (не подключено)</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="cloudUrlInput" type="url" placeholder="https://ВАШ-ПРОЕКТ-default-rtdb.firebasedatabase.app" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#DFD5C5] focus:outline-none text-sm" />
+              <button id="connectCloudBtn" type="button" class="hero-gradient text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:brightness-110 transition-all shrink-0">
+                Подключить
+              </button>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="pushCloudNowBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emeraldSoft text-xs font-semibold hover:opacity-85 transition-opacity">
+                Отправить в облако сейчас
+              </button>
+              <button id="pullCloudNowBtn" type="button" class="px-3.5 py-2 rounded-xl bg-sand text-ink text-xs font-semibold hover:opacity-85 transition-opacity">
+                Загрузить из облака
+              </button>
+              <button id="disconnectCloudBtn" type="button" class="px-3.5 py-2 rounded-xl badge-bad text-xs font-semibold hover:opacity-85 transition-opacity">
+                Отключить
+              </button>
+            </div>
+          </div>
+
+          <div class="text-xs text-muted space-y-1.5 leading-relaxed">
+            <p class="font-semibold text-ink">Как получить бесплатную ссылку за 2 минуты:</p>
+            <p>1. Откройте <a href="https://console.firebase.google.com/" target="_blank" rel="noopener" class="underline text-gold font-semibold">console.firebase.google.com</a> → <strong>Create a project</strong>.</p>
+            <p>2. В левом меню нажмите <strong>Build → Realtime Database → Create Database</strong>.</p>
+            <p>3. Выберите <strong>Start in test mode</strong> → <strong>Enable</strong>.</p>
+            <p>4. Скопируйте ссылку вида <code>https://...firebasedatabase.app</code> и вставьте её в поле выше (или отправьте мне — я сразу вошью её в <code>index.html</code> для всех гостей!).</p>
+          </div>
         </div>
       </section>
 
@@ -928,10 +982,13 @@
   <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 right-4 z-[110] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
   <script>
-    const STORAGE_KEY = 'aptechka_dom_v2';
+    const STORAGE_KEY = 'aptechka_dom_v3';
     const ROLE_KEY = 'aptechka_dom_role';
     const THEME_KEY = 'aptechka_dom_theme';
     const BACKUP_KEY = 'aptechka_dom_last_backup';
+    const CLOUD_URL_KEY = 'aptechka_dom_cloud_url';
+    // Вставьте сюда ссылку вашей Firebase Realtime Database, чтобы все устройства синхронизировались автоматически:
+    const DEFAULT_CLOUD_URL = 'https://aptechka-for-home-default-rtdb.europe-west1.firebasedatabase.app';
 
     const THEME_NAMES = {
       emerald: 'Изумруд (светлый)',
@@ -944,38 +1001,443 @@
     const ADMIN_CREDS = { login: 'abdullo', pass: 'abdullo2007' };
 
     const DEFAULT_DATA = {
-      containers: [
-        { id: 'c1', name: 'Контейнер 1', location: 'Верхняя полка (Обезболивающие и жар)' },
-        { id: 'c2', name: 'Контейнер 2', location: 'Средняя полка (Простуда, горло, нос)' },
-        { id: 'c3', name: 'Контейнер 3', location: 'Нижняя полка (Живот, аллергия, раны)' },
+  "containers": [
+    {
+      "id": "c1",
+      "name": "Контейнер 1",
+      "location": "Верхняя полка (Обезболивающие и жар)"
+    },
+    {
+      "id": "c2",
+      "name": "Контейнер 2",
+      "location": "Средняя полка (Простуда, горло, нос)"
+    },
+    {
+      "id": "c3",
+      "name": "Контейнер 3",
+      "location": "Нижняя полка (Живот, аллергия, раны)"
+    }
+  ],
+  "categories": [
+    {
+      "id": "headache",
+      "name": "Головная боль",
+      "emoji": "🤕",
+      "keywords": "голова болит мигрень боль обезболивающее спазм"
+    },
+    {
+      "id": "throat",
+      "name": "Боль в горле",
+      "emoji": "🧣",
+      "keywords": "горло болит першение глотать ангина спрей леденцы"
+    },
+    {
+      "id": "fever",
+      "name": "Температура",
+      "emoji": "🌡️",
+      "keywords": "жар температура лихорадка озноб простуда грипп"
+    },
+    {
+      "id": "nose",
+      "name": "Насморк",
+      "emoji": "🌬️",
+      "keywords": "нос заложен сопли насморк капли спрей пазухи"
+    },
+    {
+      "id": "stomach",
+      "name": "Живот и пищеварение",
+      "emoji": "🍵",
+      "keywords": "живот желудок тошнота изжога отравление диарея спазм кишечник"
+    },
+    {
+      "id": "allergy",
+      "name": "Аллергия",
+      "emoji": "🌿",
+      "keywords": "аллергия зуд сыпь чихание отек антигистаминное"
+    },
+    {
+      "id": "cough",
+      "name": "Кашель",
+      "emoji": "💨",
+      "keywords": "кашель мокрота бронхи сироп простуда"
+    },
+    {
+      "id": "wounds",
+      "name": "Порезы и ожоги",
+      "emoji": "🩹",
+      "keywords": "рана порез ожог царапина ушиб антисептик пластырь бинт"
+    },
+    {
+      "id": "cat_my4hs6p5_42c1",
+      "name": "обезболивающее",
+      "emoji": "💊",
+      "keywords": "обезболивающее"
+    },
+    {
+      "id": "cat_my4hzb4c_2v1k",
+      "name": "Невралгия",
+      "emoji": "💊",
+      "keywords": "невралгия"
+    },
+    {
+      "id": "cat_my4i067e_ftm8",
+      "name": "Зубная боль",
+      "emoji": "🦷",
+      "keywords": "зубная боль"
+    },
+    {
+      "id": "cat_my4i1nlp_3jg6",
+      "name": "Мигрень",
+      "emoji": "🤯",
+      "keywords": "мигрень"
+    },
+    {
+      "id": "cat_my4id7id_dbgy",
+      "name": "Пробиотик",
+      "emoji": "🦠",
+      "keywords": "пробиотик"
+    },
+    {
+      "id": "cat_my4ip9f9_hhte",
+      "name": "Витамин",
+      "emoji": "💊",
+      "keywords": "витамин"
+    },
+    {
+      "id": "cat_my4iu3gg_d0yq",
+      "name": "Антибиотики",
+      "emoji": "🧫",
+      "keywords": "антибиотики"
+    },
+    {
+      "id": "cat_my4j19iz_isv9",
+      "name": "Воспаление",
+      "emoji": "🔥",
+      "keywords": "воспаление"
+    },
+    {
+      "id": "cat_my4j1ppn_4eqf",
+      "name": "Боль в суставах",
+      "emoji": "🦴",
+      "keywords": "боль в суставах"
+    },
+    {
+      "id": "cat_my4jg21w_24c2",
+      "name": "Слабительное",
+      "emoji": "💊",
+      "keywords": "слабительное"
+    }
+  ],
+  "medicines": [
+    {
+      "id": "m_my4jpnyl_ivb9",
+      "name": "Амбробене",
+      "substance": "амброксол, сироп (обычно 30 мг/5 мл во флаконе 100 мл;",
+      "quantity": 1,
+      "unit": "фл.",
+      "expiry": "2030-08-30",
+      "containerId": "c2",
+      "lowStock": 0,
+      "opened": false,
+      "openedDate": "",
+      "openedDays": 0,
+      "categories": [
+        "cough"
       ],
-      categories: [
-        { id: 'headache', name: 'Головная боль', emoji: '🤕', keywords: 'голова болит мигрень боль обезболивающее спазм' },
-        { id: 'throat', name: 'Боль в горле', emoji: '🧣', keywords: 'горло болит першение глотать ангина спрей леденцы' },
-        { id: 'fever', name: 'Температура', emoji: '🌡️', keywords: 'жар температура лихорадка озноб простуда грипп' },
-        { id: 'nose', name: 'Насморк', emoji: '🌬️', keywords: 'нос заложен сопли насморк капли спрей пазухи' },
-        { id: 'stomach', name: 'Живот и пищеварение', emoji: '🍵', keywords: 'живот желудок тошнота изжога отравление диарея спазм кишечник' },
-        { id: 'allergy', name: 'Аллергия', emoji: '🌿', keywords: 'аллергия зуд сыпь чихание отек антигистаминное' },
-        { id: 'cough', name: 'Кашель', emoji: '💨', keywords: 'кашель мокрота бронхи сироп простуда' },
-        { id: 'wounds', name: 'Порезы и ожоги', emoji: '🩹', keywords: 'рана порез ожог царапина ушиб антисептик пластырь бинт' },
+      "purpose": "Муколитик: разжижает мокроту и облегчает её выведение при влажном кашле — при бронхите, трахеите, пневмонии, при обострении хронических заболеваний дыхательных путей",
+      "notes": "Дозировать мерным стаканчиком. Взрослым обычно по 10 мл 3 раза в день, потом дозу снижают; детям доза по возрасту. Принимать после еды, запивая водой. Нельзя одновременно с препаратами, которые подавляют кашель (противокашлевыми) — мокрота будет застаиваться.",
+      "addedAt": "2026-12-26"
+    },
+    {
+      "id": "m_my4jlsw7_cgjo",
+      "name": "Термопсол",
+      "substance": "трава термопсиса ланцетного + натрия гидрокарбонат",
+      "quantity": 1,
+      "unit": "пач.",
+      "expiry": "2027-04-30",
+      "containerId": "c2",
+      "lowStock": 0,
+      "opened": false,
+      "openedDate": "",
+      "openedDays": 0,
+      "categories": [
+        "cough"
       ],
-      medicines: [
-        { id: 'm1', name: 'Ибупрофен', substance: 'ибупрофен 400 мг, таблетки', quantity: 2, unit: 'уп.', lowStock: 1, expiry: '2028-04-15', containerId: 'c1', categories: ['headache', 'fever'], purpose: 'От головной, зубной и мышечной боли, хорошо снижает температуру.', notes: 'Принимать после еды, запивать водой.', addedAt: '2026-11-10' },
-        { id: 'm2', name: 'Парацетамол', substance: 'парацетамол 500 мг, таблетки', quantity: 1, unit: 'пач.', lowStock: 1, expiry: '2027-09-30', containerId: 'c1', categories: ['fever', 'headache'], purpose: 'Жаропонижающее и лёгкое обезболивающее при простуде и головной боли.', notes: 'Не превышать суточную дозу, указанную в инструкции.', addedAt: '2026-10-05' },
-        { id: 'm3', name: 'Стрепсилс (леденцы)', substance: 'амилметакрезол + дихлорбензиловый спирт', quantity: 1, unit: 'уп.', lowStock: 1, expiry: '2027-01-25', containerId: 'c2', categories: ['throat'], purpose: 'Смягчает боль в горле, першение и неприятные ощущения при глотании.', notes: 'Рассасывать каждые 2–3 часа, потом 30 мин не пить.', addedAt: '2026-09-18' },
-        { id: 'm4', name: 'Мирамистин', substance: 'антисептический раствор 0,01%, 150 мл', quantity: 1, unit: 'бут.', lowStock: 1, expiry: '2028-02-12', containerId: 'c2', categories: ['throat', 'wounds'], purpose: 'Полоскание и орошение горла при боли, а также обработка царапин и ран.', notes: 'Хранить с закрытой насадкой-распылителем.', addedAt: '2026-12-01' },
-        { id: 'm5', name: 'Аквалор (морская вода)', substance: 'изотонический раствор, спрей 125 мл', quantity: 2, unit: 'фл.', lowStock: 1, expiry: '2028-07-20', containerId: 'c2', categories: ['nose'], purpose: 'Промывание и увлажнение носа при насморке, сухости и заложенности.', notes: 'Подходит для ежедневного ухода.', addedAt: '2026-12-08' },
-        { id: 'm6', name: 'Оксиметазолин (капли)', substance: 'оксиметазолин 0,05%, 10 мл', quantity: 1, unit: 'фл.', lowStock: 1, expiry: '2026-10-01', containerId: 'c2', categories: ['nose'], purpose: 'Сосудосуживающие капли при сильной заложенности носа.', notes: 'Внимание: истёк срок годности — нужно заменить!', addedAt: '2025-08-12' },
-        { id: 'm7', name: 'Сироп от кашля (Амброксол)', substance: 'амброксол 15 мг/5 мл, 100 мл', quantity: 1, unit: 'бут.', lowStock: 1, expiry: '2027-02-08', opened: true, openedDate: '2026-10-20', openedDays: 90, containerId: 'c2', categories: ['cough'], purpose: 'Помогает разжижать и выводить мокроту при влажном кашле.', notes: 'Есть мерный стаканчик в коробке.', addedAt: '2026-08-22' },
-        { id: 'm8', name: 'Смекта', substance: 'смектит диоктаэдрический, порошок', quantity: 6, unit: 'пак.', lowStock: 3, expiry: '2028-05-10', containerId: 'c3', categories: ['stomach'], purpose: 'Сорбент при расстройстве желудка, диарее и пищевом дискомфорте.', notes: 'Растворить 1 пакетик в полстакана воды.', addedAt: '2026-11-28' },
-        { id: 'm9', name: 'Но-шпа (Дротаверин)', substance: 'дротаверин 40 мг, таблетки', quantity: 2, unit: 'блист.', lowStock: 1, expiry: '2027-11-18', containerId: 'c1', categories: ['stomach', 'headache'], purpose: 'Снимает спазмы в животе и спазматическую головную боль.', notes: 'Удобно держать в первом контейнере.', addedAt: '2026-11-02' },
-        { id: 'm10', name: 'Цетиризин', substance: 'цетиризин 10 мг, таблетки', quantity: 1, unit: 'уп.', lowStock: 1, expiry: '2026-09-10', containerId: 'c3', categories: ['allergy'], purpose: 'От сезонной аллергии, чихания, зуда и крапивницы.', notes: 'Просрочен — заменить перед весенним сезоном.', addedAt: '2025-05-14' },
-        { id: 'm11', name: 'Пантенол спрей', substance: 'декспантенол 5%, 130 г', quantity: 1, unit: 'фл.', lowStock: 1, expiry: '2027-12-30', containerId: 'c3', categories: ['wounds'], purpose: 'Ускоряет заживление при лёгких бытовых ожогах, ссадинах и сухости кожи.', notes: 'Встряхнуть перед нанесением.', addedAt: '2026-10-19' },
-        { id: 'm12', name: 'Набор пластырей и бинт', substance: 'стерильный бинт + бактерицидные пластыри', quantity: 12, unit: 'шт.', lowStock: 4, expiry: '2029-03-01', containerId: 'c3', categories: ['wounds'], purpose: 'Для быстрой перевязки порезов, мозолей и мелких травм.', notes: 'Разные размеры в зип-пакете.', addedAt: '2026-12-10' },
+      "purpose": "Растительный отхаркивающий препарат: помогает при сухом и влажном кашле с трудноотделяемой мокротой (при бронхите, трахеите, простуде). Разжижает мокроту и облегчает её выведение.",
+      "notes": "Принимать по назначению врача. Взрослым обычно по 1 таблетке 3 раза в день, не дольше 3–5 дней. Запивать водой. Детям до 12 лет не применять. Осторожно: может вызывать тошноту и учащённое сердцебиение при передозировке.",
+      "addedAt": "2026-12-26"
+    },
+    {
+      "id": "m_my4jic68_edmh",
+      "name": "Касторовое масло",
+      "substance": "клещевины обыкновенной семян масло",
+      "quantity": 1,
+      "unit": "фл.",
+      "expiry": "2027-07-30",
+      "containerId": "c1",
+      "lowStock": 0,
+      "opened": false,
+      "openedDate": "",
+      "openedDays": 0,
+      "categories": [
+        "stomach",
+        "cat_my4jg21w_24c2"
       ],
-      logs: [],
-      boughtIds: [],
-    };
+      "purpose": "Растительное слабительное: стимулирует работу кишечника при запорах. Действует быстро — обычно через 4–6 часов после приёма",
+      "notes": "Смотреть инструкцию!!!",
+      "addedAt": "2026-12-26"
+    },
+    {
+      "id": "m_my4jbo54_2raa",
+      "name": "Синафлан-Акрихин",
+      "substance": "флуоцинолона ацетонид, 0,025%, мазь для наружного применения.",
+      "quantity": 1,
+      "unit": "тюб.",
+      "expiry": "2030-03-30",
+      "containerId": "c1",
+      "lowStock": 0,
+      "opened": false,
+      "openedDate": "",
+      "openedDays": 0,
+      "categories": [
+        "wounds",
+        "cat_my4j19iz_isv9"
+      ],
+      "purpose": "Гормональная мазь для кожи: снимает воспаление, зуд и аллергию при дерматитах, экземе, псориазе, укусах насекомых",
+      "notes": "Наносить тонким слоем на поражённый участок 1–2 раза в день, только по назначению врача. Не применять на лицо и большие площади кожи.",
+      "addedAt": "2026-12-26"
+    },
+    {
+      "id": "m_my4j78jm_o19z",
+      "name": "Аэртал",
+      "substance": "ацеклофенак, 100 мг, таблетки, покрытые плёночной оболочкой.",
+      "quantity": 60,
+      "unit": "шт.",
+      "expiry": "2027-04-30",
+      "containerId": "c1",
+      "lowStock": 10,
+      "opened": false,
+      "openedDate": "",
+      "openedDays": 0,
+      "categories": [
+        "cat_my4j19iz_isv9",
+        "cat_my4j1ppn_4eqf"
+      ],
+      "purpose": "Симптоматическое лечение боли и воспаления: остеоартроз, ревматоидный артрит, боли в спине, зубная боль, после травм и операций — строго по назначению врача",
+      "notes": "Таблетку принимать целиком, запивая водой, желательно во время или сразу после еды. Не превышать рекомендованную дозу.",
+      "addedAt": "2026-12-26"
+    },
+    {
+      "id": "m_my4j2kya_wb53",
+      "name": "Целебрекс",
+      "substance": "целекоксиб, 200 мг, капсулы.",
+      "quantity": 2,
+      "unit": "пач.",
+      "expiry": "2028-04-10",
+      "containerId": "c1",
+      "lowStock": 0,
+      "opened": false,
+      "openedDate": "",
+      "openedDays": 0,
+      "categories": [
+        "cat_my4j19iz_isv9",
+        "cat_my4j1ppn_4eqf"
+      ],
+      "purpose": "Симптоматическое лечение боли и воспаления (например, при остеоартрозе, ревматоидном артрите, анкилозирующем спондилите, острых болевых синдромах)",
+      "notes": "Капсулу проглатывать целиком, не разжёвывая, запивая водой, независимо от приёма пищи. Не превышать рекомендованную дозу.",
+      "addedAt": "2026-12-26"
+    },
+    {
+      "id": "m_my4iw027_1w2m",
+      "name": "Монурал",
+      "substance": "фосфомицина трометамол, 3 г",
+      "quantity": 2,
+      "unit": "пак.",
+      "expiry": "2028-03-10",
+      "containerId": "c1",
+      "lowStock": 0,
+      "opened": false,
+      "openedDate": "",
+      "openedDays": 0,
+      "categories": [
+        "cat_my4iu3gg_d0yq"
+      ],
+      "purpose": "Лечение бактериальных инфекций мочевыводящих путей",
+      "notes": "Содержимое 1 пакетика растворить в ⅓ стакана воды, принимать натощак — за 2 ч до или после еды, предпочтительно перед сном, после опорожнения мочевого пузыря. Однократный приём",
+      "addedAt": "2026-12-26"
+    },
+    {
+      "id": "m_my4iqh0a_vgqw",
+      "name": "ФортеДетрим",
+      "substance": "колекальциферол (витамин D3), 4000 МЕ, капсулы мягкие желатиновые.",
+      "quantity": 1,
+      "unit": "пач.",
+      "expiry": "2028-10-10",
+      "containerId": "c1",
+      "lowStock": 0,
+      "opened": false,
+      "openedDate": "",
+      "openedDays": 0,
+      "categories": [
+        "cat_my4ip9f9_hhte"
+      ],
+      "purpose": "Коррекция дефицита витамина D, поддержка кальциево-фосфорного обмена",
+      "notes": "Капсулы проглатывать целиком, желательно во время еды, запивая водой.",
+      "addedAt": "2026-12-26"
+    },
+    {
+      "id": "m_my4if3b9_89az",
+      "name": "Линекс форте",
+      "substance": "Пробио-тек АБ Бленд 64 - 60 мг.",
+      "quantity": 3,
+      "unit": "пач.",
+      "expiry": "2027-01-01",
+      "containerId": "c1",
+      "lowStock": 1,
+      "opened": false,
+      "openedDate": "",
+      "openedDays": 0,
+      "categories": [
+        "cat_my4id7id_dbgy"
+      ],
+      "purpose": "Линекс Форте — это пробиотик 🦠: восстанавливает баланс бактерий после приёма антибиотиков, при расстройствах пищеварения — диарее, вздутии, дискомфорте в животе.",
+      "notes": "После еды или во время еды, максимум 2 капсулы в день!",
+      "addedAt": "2026-12-26"
+    },
+    {
+      "id": "m_my4i7hxy_98fm",
+      "name": "Нурофен экспресс форте",
+      "substance": "ибупрофен 400 мг",
+      "quantity": 1,
+      "unit": "пач.",
+      "expiry": "2028-08-10",
+      "containerId": "c1",
+      "lowStock": 0,
+      "opened": false,
+      "openedDate": "",
+      "openedDays": 0,
+      "categories": [
+        "headache",
+        "fever",
+        "cat_my4hzb4c_2v1k",
+        "cat_my4i067e_ftm8",
+        "cat_my4i1nlp_3jg6"
+      ],
+      "purpose": "Нурофен - обезболивающее, жаропонижающее и противовоспалительное действие.",
+      "notes": "Принимать после еды, не более трех капсул в день!",
+      "addedAt": "2026-12-26"
+    },
+    {
+      "id": "m_my4hb76a_tht9",
+      "name": "Нимесил",
+      "substance": "Нимесулид 100мг",
+      "quantity": 28,
+      "unit": "пак.",
+      "expiry": "2028-01-10",
+      "containerId": "c3",
+      "lowStock": 5,
+      "opened": false,
+      "openedDate": "",
+      "openedDays": 0,
+      "categories": [
+        "cat_my4hs6p5_42c1"
+      ],
+      "purpose": "Нимесил — это обезболивающее (противовоспалительное средство): снимает боль, воспаление и жар — при зубной боли, болях в спине и суставах, после травм и операций.",
+      "notes": "Принимать после еды, растворив пакетик в воде.",
+      "addedAt": "2026-12-26"
+    },
+    {
+      "id": "m1",
+      "name": "Ибупрофен",
+      "substance": "ибупрофен 400 мг, таблетки",
+      "quantity": 2,
+      "unit": "уп.",
+      "lowStock": 1,
+      "expiry": "2028-04-15",
+      "containerId": "c1",
+      "categories": [
+        "headache",
+        "fever"
+      ],
+      "purpose": "От головной, зубной и мышечной боли, хорошо снижает температуру.",
+      "notes": "Принимать после еды, запивать водой.",
+      "addedAt": "2026-11-10"
+    },
+    {
+      "id": "m2",
+      "name": "Парацетамол",
+      "substance": "парацетамол 500 мг, таблетки",
+      "quantity": 1,
+      "unit": "пач.",
+      "lowStock": 1,
+      "expiry": "2027-09-30",
+      "containerId": "c1",
+      "categories": [
+        "fever",
+        "headache"
+      ],
+      "purpose": "Жаропонижающее и лёгкое обезболивающее при простуде и головной боли.",
+      "notes": "Не превышать суточную дозу, указанную в инструкции.",
+      "addedAt": "2026-10-05"
+    },
+    {
+      "id": "m3",
+      "name": "Стрепсилс (леденцы)",
+      "substance": "амилметакрезол + дихлорбензиловый спирт",
+      "quantity": 1,
+      "unit": "уп.",
+      "lowStock": 1,
+      "expiry": "2027-01-25",
+      "containerId": "c2",
+      "categories": [
+        "throat"
+      ],
+      "purpose": "Смягчает боль в горле, першение и неприятные ощущения при глотании.",
+      "notes": "Рассасывать каждые 2–3 часа, потом 30 мин не пить.",
+      "addedAt": "2026-09-18"
+    },
+    {
+      "id": "m9",
+      "name": "Но-шпа (Дротаверин)",
+      "substance": "дротаверин 40 мг, таблетки",
+      "quantity": 48,
+      "unit": "шт.",
+      "expiry": "2027-08-30",
+      "containerId": "c2",
+      "lowStock": 10,
+      "opened": false,
+      "openedDate": "",
+      "openedDays": 0,
+      "categories": [
+        "headache",
+        "stomach",
+        "cat_my4hzb4c_2v1k"
+      ],
+      "purpose": "Снимает спазмы в животе и спазматическую головную боль.",
+      "notes": "Принимать по назначению врача. Взрослым обычно 1–2 таблетки (40–80 мг) до 3 раз в день, максимум 240 мг в сутки. Запивать водой. Не сочетать с НПВС (Целебрекс, Аэртал) без ведома врача — эффекты могут усиливаться.",
+      "addedAt": "2026-11-02"
+    },
+    {
+      "id": "m12",
+      "name": "Набор пластырей и бинт",
+      "substance": "стерильный бинт + бактерицидные пластыри",
+      "quantity": 12,
+      "unit": "шт.",
+      "lowStock": 4,
+      "expiry": "2029-03-01",
+      "containerId": "c3",
+      "categories": [
+        "wounds"
+      ],
+      "purpose": "Для быстрой перевязки порезов, мозолей и мелких травм.",
+      "notes": "Разные размеры в зип-пакете.",
+      "addedAt": "2026-12-10"
+    }
+  ],
+  "logs": [],
+  "boughtIds": [],
+  "updatedAt": 1
+};
 
     const state = {
       role: null,
@@ -1011,9 +1473,135 @@
       if (notify) showToast(`Тема: ${THEME_NAMES[themeName]}`);
     }
 
+    function normalizeCloudUrl(url) {
+      if (!url) return '';
+      let u = String(url).trim().replace(/\/+$/, '');
+      if (u.endsWith('/aptechka.json')) u = u.slice(0, -'/aptechka.json'.length);
+      if (!u.startsWith('https://')) return '';
+      return u;
+    }
+
+    function getCloudUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const q = normalizeCloudUrl(params.get('cloud'));
+        if (q) {
+          localStorage.setItem(CLOUD_URL_KEY, q);
+          return q;
+        }
+      } catch (e) {}
+      try {
+        const saved = normalizeCloudUrl(localStorage.getItem(CLOUD_URL_KEY));
+        if (saved) return saved;
+      } catch (e) {}
+      return normalizeCloudUrl(DEFAULT_CLOUD_URL);
+    }
+
+    function updateSyncUI(status, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncLabel');
+      const badge = document.getElementById('cloudStatusBadge');
+      if (dot && label) {
+        if (status === 'ok') {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          label.textContent = text || 'Облако: OK';
+        } else if (status === 'syncing') {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+          label.textContent = text || 'Синхронизация…';
+        } else if (status === 'error') {
+          dot.className = 'w-2 h-2 rounded-full bg-red-500';
+          label.textContent = text || 'Ошибка облака';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          label.textContent = text || 'Локально';
+        }
+      }
+      if (badge) {
+        if (status === 'ok') {
+          badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold badge-ok';
+          badge.textContent = text || 'Облако подключено';
+        } else if (status === 'error') {
+          badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold badge-bad';
+          badge.textContent = text || 'Ошибка подключения';
+        } else if (status === 'syncing') {
+          badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold badge-warn';
+          badge.textContent = text || 'Синхронизация…';
+        } else {
+          badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold badge-warn';
+          badge.textContent = 'Локальный режим (не подключено)';
+        }
+      }
+    }
+
+    async function pushToCloud(silent = true) {
+      const base = getCloudUrl();
+      if (!base) { updateSyncUI('local'); return false; }
+      try {
+        updateSyncUI('syncing', 'Сохранение…');
+        const res = await fetch(base + '/aptechka.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state.data),
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        updateSyncUI('ok', 'Облако: OK');
+        if (!silent) showToast('Данные отправлены в облако!');
+        return true;
+      } catch (e) {
+        updateSyncUI('error', 'Ошибка сети');
+        if (!silent) showToast('Не удалось отправить в облако — проверьте ссылку и права test mode', 'error');
+        return false;
+      }
+    }
+
+    async function pullFromCloud(silent = true) {
+      const base = getCloudUrl();
+      if (!base) { updateSyncUI('local'); return false; }
+      try {
+        if (!silent) updateSyncUI('syncing', 'Загрузка…');
+        const res = await fetch(base + '/aptechka.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const remote = await res.json();
+        if (remote && Array.isArray(remote.medicines) && Array.isArray(remote.categories) && Array.isArray(remote.containers)) {
+          if (!Array.isArray(remote.logs)) remote.logs = [];
+          if (!Array.isArray(remote.boughtIds)) remote.boughtIds = [];
+          remote.categories.forEach(c => { if (c.emoji === '🫃') c.emoji = '🍵'; });
+          const localTs = Number(state.data.updatedAt || 0);
+          const remoteTs = Number(remote.updatedAt || 0);
+          if (!silent || remoteTs > localTs) {
+            state.data = remote;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data)); } catch (e) {}
+            if (state.role) renderCurrentView();
+            if (!silent) showToast('Данные обновлены из облака!');
+          }
+          updateSyncUI('ok', 'Облако: OK');
+          return true;
+        }
+        if (state.data && Array.isArray(state.data.medicines) && state.data.medicines.length > 0) {
+          return await pushToCloud(silent);
+        }
+        updateSyncUI('ok', 'Облако пусто');
+        return false;
+      } catch (e) {
+        updateSyncUI('error', 'Ошибка облака');
+        if (!silent) showToast('Не удалось загрузить из облака', 'error');
+        return false;
+      }
+    }
+
+    let cloudPollTimer = null;
+    function startCloudSync() {
+      if (cloudPollTimer) clearInterval(cloudPollTimer);
+      if (!getCloudUrl()) { updateSyncUI('local'); return; }
+      pullFromCloud(true);
+      cloudPollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') pullFromCloud(true);
+      }, 10000);
+    }
+
     function loadData() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('aptechka_dom_v1');
+        const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.medicines) && Array.isArray(parsed.categories) && Array.isArray(parsed.containers)) {
@@ -1027,8 +1615,10 @@
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
     }
 
-    function saveData() {
+    function saveData(skipCloud = false) {
+      state.data.updatedAt = Date.now();
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data)); } catch (e) {}
+      if (!skipCloud && getCloudUrl()) pushToCloud(true);
     }
 
     function saveRole(role) {
@@ -1224,8 +1814,8 @@
       document.querySelectorAll('.nav-tab').forEach(btn => {
         const active = btn.dataset.view === view;
         btn.className = active
-          ? 'nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5 hero-gradient text-white shadow-card'
-          : 'nav-tab px-3.5 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-1.5 text-muted hover:text-emeraldDeep hover:bg-white/60';
+          ? 'nav-tab px-3 py-1.5 rounded-xl text-[13px] font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 hero-gradient text-white shadow-card'
+          : 'nav-tab px-3 py-1.5 rounded-xl text-[13px] font-medium whitespace-nowrap transition-all flex items-center gap-1.5 text-muted hover:text-emeraldDeep hover:bg-white/60';
       });
 
       document.querySelectorAll('.mob-tab').forEach(btn => {
@@ -1242,7 +1832,7 @@
 
     function switchAdminTab(tab) {
       state.adminTab = tab;
-      ['medicines', 'categories', 'containers', 'logs'].forEach(t => {
+      ['medicines', 'categories', 'containers', 'logs', 'cloud'].forEach(t => {
         const el = document.getElementById(`admin-tab-${t}`);
         if (el) el.classList.toggle('hidden', t !== tab);
       });
@@ -1728,6 +2318,9 @@
     function renderAdmin() {
       if (!isAdmin()) return;
       document.getElementById('backupStatusText').textContent = getLastBackupText();
+      const cloudInp = document.getElementById('cloudUrlInput');
+      if (cloudInp) cloudInp.value = getCloudUrl();
+      if (!getCloudUrl()) updateSyncUI('local');
       document.querySelectorAll('.admin-tab').forEach(btn => {
         const active = btn.dataset.adminTab === state.adminTab;
         btn.className = active
@@ -2067,6 +2660,24 @@
         renderAdmin(); showToast(`Контейнер «${name}» добавлен`);
       });
 
+      document.getElementById('connectCloudBtn').addEventListener('click', async () => {
+        const raw = document.getElementById('cloudUrlInput').value;
+        const norm = normalizeCloudUrl(raw);
+        if (!norm) { showToast('Введите корректную https:// ссылку Firebase', 'error'); return; }
+        try { localStorage.setItem(CLOUD_URL_KEY, norm); } catch (e) {}
+        const ok = await pushToCloud(false);
+        if (ok) startCloudSync();
+      });
+      document.getElementById('pushCloudNowBtn').addEventListener('click', () => pushToCloud(false));
+      document.getElementById('pullCloudNowBtn').addEventListener('click', () => pullFromCloud(false));
+      document.getElementById('disconnectCloudBtn').addEventListener('click', () => {
+        try { localStorage.removeItem(CLOUD_URL_KEY); } catch (e) {}
+        if (cloudPollTimer) clearInterval(cloudPollTimer);
+        document.getElementById('cloudUrlInput').value = '';
+        updateSyncUI('local');
+        showToast('Облачная синхронизация отключена', 'warn');
+      });
+
       document.getElementById('clearLogsBtn').addEventListener('click', () => {
         openConfirm('Очистить журнал приёма?', 'Все записи о прошлых приёмах будут удалены.', () => {
           state.data.logs = []; saveData(); renderCurrentView(); showToast('Журнал очищен', 'warn');
@@ -2110,6 +2721,7 @@
 
     setTheme(state.theme, false);
     initEvents();
+    startCloudSync();
     const savedRole = loadRole();
     if (savedRole) enterApp(savedRole);
     else showAuthOverlay(false);
